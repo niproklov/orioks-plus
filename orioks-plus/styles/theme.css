@@ -1,0 +1,141 @@
+/* Темы ОРИОКС: одни правила, цвета берутся из tokens.css. */
+html.op-themed { color-scheme: var(--op-scheme); background: var(--op-bg); }
+html.op-themed body { background: var(--op-bg) !important; color: var(--op-text); }
+html.op-themed a:not(.btn) { color: var(--op-link); }
+html.op-themed a:not(.btn):hover, html.op-themed a:not(.btn):focus { color: var(--op-link-hover); }
+html.op-themed :is(h1, h2, h3, h4, h5, h6, legend, caption, label, dt) { color: var(--op-text); }
+html.op-themed :is(.text-muted, .help-block, .hint-block, small, .small, .notification-ago) { color: var(--op-muted); }
+html.op-themed hr, html.op-themed .hr { border-color: var(--op-border); }
+html.op-themed .hr { background: var(--op-border); }
+
+/* Шапка и меню */
+html.op-themed .navbar-inverse { background: var(--op-nav) !important; border-color: var(--op-border) !important; }
+html.op-themed .navbar-inverse :is(.navbar-brand, .navbar-nav > li > a, .navbar-text) { color: var(--op-nav-text) !important; }
+html.op-themed .navbar-inverse .navbar-nav > li > a:hover, html.op-themed .navbar-inverse .navbar-nav > li > a:focus,
+html.op-themed .navbar-inverse .navbar-nav > :is(.active, .open) > a { background: var(--op-nav-hover) !important; color: var(--op-nav-text) !important; }
+html.op-themed .navbar-inverse :is(.navbar-collapse, .navbar-form) { border-color: var(--op-border); }
+/* Шапка образует отдельный слой (из-за плавной смены страниц), поэтому поднимается над содержимым целиком. */
+html.op-themed .navbar { z-index: 1030; }
+/* Меню у правого края открываются влево и не уезжают за окно. */
+@media (min-width: 768px) {
+  html.op-themed .navbar .navbar-right > li > .dropdown-menu { left: auto; right: 0; }
+}
+html.op-themed .dropdown-menu { background: var(--op-raised) !important; border: 1px solid var(--op-border) !important; }
+html.op-themed .dropdown-menu > li > a { color: var(--op-text) !important; }
+html.op-themed .dropdown-menu > li > :is(a:hover, a:focus), html.op-themed .dropdown-menu > .active > a { background: var(--op-accent) !important; color: var(--op-accent-text) !important; }
+html.op-themed .dropdown-menu .divider { background: var(--op-border); }
+html.op-themed .dropdown-header { color: var(--op-muted); }
+
+/* Уведомления */
+html.op-themed :is(.notifications-list, .notification-more, .notifications-empty) { background: var(--op-surface) !important; color: var(--op-text); }
+html.op-themed :is(.notification, .notifications-header) { background: var(--op-raised) !important; border-color: var(--op-border) !important; color: var(--op-text); }
+html.op-themed :is(.notification:hover, .notification-more:hover) { background: var(--op-hover) !important; }
+html.op-themed .notification :is(a, .notification-title) { color: var(--op-text); }
+html.op-themed .notification-message { color: var(--op-muted); }
+html.op-themed .notification-icon.bg-info { background: var(--op-info-bg) !important; color: var(--op-info-text); }
+
+/* Блоки */
+html.op-themed :is(.well, .panel, .panel-body, .modal-content, .popover, .thumbnail, .jumbotron, .card, .card-body, .card-header, .card-footer, .bg-grey, .breadcrumb, .list-group-item) {
+  background-color: var(--op-surface) !important;
+  border-color: var(--op-border) !important;
+  color: var(--op-text);
+}
+html.op-themed :is(.panel-heading, .panel-footer, .modal-header, .modal-footer, .popover-title) {
+  background: var(--op-raised) !important;
+  border-color: var(--op-border) !important;
+  color: var(--op-text) !important;
+}
+html.op-themed .popover .arrow::after { border-top-color: var(--op-surface); border-bottom-color: var(--op-surface); }
+html.op-themed :is(a.list-group-item:hover, .list-group-item.active) { background: var(--op-accent) !important; color: var(--op-accent-text); }
+html.op-themed .breadcrumb > .active, html.op-themed .breadcrumb > li + li::before { color: var(--op-muted); }
+html.op-themed .close { color: var(--op-text); text-shadow: none; }
+
+/* Таблицы */
+html.op-themed .table, html.op-themed table :is(thead, tbody, tfoot, tr) { border-color: var(--op-border) !important; }
+html.op-themed :is(table, .table) { background-color: transparent !important; }
+html.op-themed :is(th, td) { border-color: var(--op-border) !important; color: var(--op-text); }
+html.op-themed .table > * > tr, html.op-themed .table > * > tr > :is(th, td) { background-color: transparent; }
+html.op-themed .table-striped > tbody > tr:nth-of-type(odd) { background-color: var(--op-stripe) !important; }
+html.op-themed .table-hover > tbody > tr:hover, html.op-themed tr.pointer:hover { background-color: var(--op-hover) !important; }
+html.op-themed tr:is(.active, .info, .selected), html.op-themed tr:is(.active, .info, .selected) > td { background-color: var(--op-selected) !important; }
+html.op-themed tr.success, html.op-themed tr.success > td { background-color: var(--op-ok-bg) !important; }
+html.op-themed tr.warning, html.op-themed tr.warning > td { background-color: var(--op-warn-bg) !important; }
+html.op-themed tr.danger, html.op-themed tr.danger > td { background-color: var(--op-bad-bg) !important; }
+
+/* Поля ввода и кнопки */
+html.op-themed :is(input:not([type=checkbox], [type=radio], [type=submit], [type=button]), textarea, select, .form-control, .input-group-addon) {
+  background-color: var(--op-input) !important;
+  border-color: var(--op-border) !important;
+  color: var(--op-text) !important;
+}
+html.op-themed ::placeholder { color: var(--op-muted); opacity: .75; }
+html.op-themed :is(.btn-default, .btn-new, .btn-secondary) { background: var(--op-raised) !important; border-color: var(--op-border-strong) !important; color: var(--op-text) !important; }
+html.op-themed :is(.btn-default, .btn-new, .btn-secondary):hover { background: var(--op-hover) !important; }
+html.op-themed .bootstrap-switch { border-color: var(--op-border); }
+html.op-themed .bootstrap-switch :is(.bootstrap-switch-label, .bootstrap-switch-handle-off.bootstrap-switch-default) { background: var(--op-raised); color: var(--op-text); }
+
+/* Вкладки и страницы списка */
+html.op-themed .nav-tabs { border-color: var(--op-border); }
+html.op-themed .nav-tabs > li > a:hover { background: var(--op-raised); border-color: var(--op-border); }
+html.op-themed .nav-tabs > li.active > a { background: var(--op-surface) !important; border-color: var(--op-border) var(--op-border) transparent !important; color: var(--op-text) !important; }
+html.op-themed .pagination > li > :is(a, span) { background: var(--op-surface); border-color: var(--op-border); }
+html.op-themed .pagination > .active > :is(a, span) { background: var(--op-accent); border-color: var(--op-accent); color: var(--op-accent-text); }
+
+/* Плашки */
+html.op-themed .label-default { background: var(--op-border-strong); color: var(--op-text); }
+html.op-themed .alert-success { background: var(--op-ok-bg) !important; border-color: var(--op-ok-line) !important; color: var(--op-ok-text) !important; }
+html.op-themed .alert-info { background: var(--op-info-bg) !important; border-color: var(--op-info-line) !important; color: var(--op-info-text) !important; }
+html.op-themed .alert-warning { background: var(--op-warn-bg) !important; border-color: var(--op-warn-line) !important; color: var(--op-warn-text) !important; }
+html.op-themed .alert-danger { background: var(--op-bad-bg) !important; border-color: var(--op-bad-line) !important; color: var(--op-bad-text) !important; }
+html.op-themed .alert a { color: inherit; text-decoration: underline; }
+
+/* Баллы: цвета сайта сохранены, меняется только цвет цифр для читаемости */
+html.op-themed .grade:is(.grade_2, .grade_3, .grade_4, .grade_5) { color: #111 !important; }
+html.op-themed :is(pre, code) { background: var(--op-input); border-color: var(--op-border); color: var(--op-text); }
+
+/* Кнопки без цветового класса, окна и выбор даты */
+html.op-themed .modal-content button:not([class]),
+html.op-themed button.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link, .chat__send) {
+  background: var(--op-raised); border: 1px solid var(--op-border-strong); color: var(--op-text);
+}
+html.op-themed .modal-content button:not([class]) { border-radius: 4px; padding: 4px 12px; }
+html.op-themed .breadcrumb > li.active { color: var(--op-muted) !important; }
+html.op-themed .ui-datepicker { background: var(--op-raised) !important; border-color: var(--op-border) !important; color: var(--op-text); }
+html.op-themed .ui-datepicker :is(.ui-widget-header, .ui-state-default) { background: var(--op-surface) !important; border-color: var(--op-border) !important; color: var(--op-text) !important; }
+html.op-themed .ui-datepicker .ui-state-active { background: var(--op-accent) !important; }
+
+/* Спортивная активность */
+html.op-themed :is(.sport-header-card, .nav-tabs-modern, .tab-content-modern) { background: var(--op-surface) !important; border-color: var(--op-border) !important; color: var(--op-text); }
+html.op-themed .kv-table-header, html.op-themed .kv-table-header :is(tr, th) { background: var(--op-raised) !important; }
+html.op-themed .stat-value { color: var(--op-text) !important; }
+
+/* Чат поддержки */
+html.op-themed #chat-app, html.op-themed .chat__header { background: var(--op-surface) !important; border-color: var(--op-border) !important; }
+html.op-themed :is(.chat__header, .chat__header *) { color: var(--op-text) !important; }
+html.op-themed .chat__input { border-color: var(--op-border) !important; }
+html.op-themed :is(.chat__clip, .resumable-drop) { background: var(--op-raised) !important; border-color: var(--op-border) !important; }
+html.op-themed .chat__hint-text { color: var(--op-muted); }
+
+/* Плоский вид: без градиентов, объёма и теней */
+html.op-themed :is(.btn, .well, .panel, .modal-content, .dropdown-menu, .breadcrumb, .navbar, .form-control, .thumbnail, .alert, .label, .badge, .progress, .progress-bar, .popover, .list-group-item) { background-image: none !important; box-shadow: none !important; text-shadow: none !important; }
+html.op-themed :is(.btn, .form-control, .alert, .input-group-addon) { border-radius: 8px; }
+html.op-themed :is(.well, .panel, .modal-content, .breadcrumb, .popover, .thumbnail) { border-radius: 12px; }
+html.op-themed .btn-xs { border-radius: 6px; }
+html.op-themed .input-group .form-control:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+html.op-themed .navbar { border: 0 !important; border-radius: 0; }
+html.op-themed .dropdown-menu { border-radius: 10px; padding: 6px; }
+html.op-themed .dropdown-menu > li > a { border-radius: 6px; }
+html.op-themed :is(.btn-primary) { background-color: var(--op-accent) !important; border-color: var(--op-accent) !important; color: var(--op-accent-text) !important; }
+html.op-themed :is(.btn-success) { background-color: var(--op-ok) !important; border-color: var(--op-ok) !important; color: #fff !important; }
+html.op-themed :is(.btn-info) { background-color: var(--op-info) !important; border-color: var(--op-info) !important; color: #fff !important; }
+html.op-themed :is(.btn-warning) { background-color: var(--op-warn) !important; border-color: var(--op-warn) !important; color: #fff !important; }
+html.op-themed :is(.btn-danger) { background-color: var(--op-danger) !important; border-color: var(--op-danger) !important; color: #fff !important; }
+html.op-themed :is(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger):is(:hover, :focus) { filter: brightness(.93); }
+
+/* Уровни баллов в тёмной теме */
+html.op-dark .j_grade_1 { background: #6e2a24 !important; }
+html.op-dark .j_grade_2 { background: #6b4030 !important; }
+html.op-dark .j_grade_3 { background: #5c581f !important; }
+html.op-dark .j_grade_4 { background: #3f5a25 !important; }
+html.op-dark .j_grade_5 { background: #27591d !important; }
+

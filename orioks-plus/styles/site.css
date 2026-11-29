@@ -1,0 +1,62 @@
+/* Читаемые цифры на цветных баллах (в обеих темах) */
+.grade:is(.grade_2, .grade_3, .grade_4, .grade_5) { color: #111 !important; }
+.grade.grade_1 { background-color: #c40d05 !important; }
+
+:is(a, button, input, select, textarea, tr[tabindex]):focus-visible { outline: 3px solid #f0a020 !important; outline-offset: 1px; }
+.op-empty { margin: 18px 0; padding: 14px; border: 1px dashed #9aa8b9; border-radius: 10px; text-align: center; }
+
+/* В новом виде «Обучения» крошки занимают меньше места */
+html.op-study .container.margin-top { margin-top: 8px !important; }
+html.op-study .container.margin-top > .breadcrumb { margin-bottom: 8px; padding-top: 3px; padding-bottom: 3px; }
+
+/* Шапка в одну строку на широких окнах */
+@media (min-width: 1170px) {
+  html.op-compact .navbar > .container { width: auto; max-width: 1400px; padding-left: 12px; padding-right: 12px; }
+  html.op-compact .navbar { min-height: 52px; }
+  html.op-compact .navbar .navbar-brand { height: 52px; padding: 16px 10px 0 4px; margin: 0; }
+  html.op-compact .navbar .navbar-collapse { padding: 0; }
+  html.op-compact .navbar .navbar-nav { margin: 0; }
+  html.op-compact .navbar .navbar-nav > li > a { min-height: 52px; padding: 16px 6px; font-size: 13.5px; line-height: 20px; }
+  html.op-icons.op-compact .navbar .navbar-nav:not(.navbar-right) > li > a.op-nav { min-height: 40px; padding: 0 11px; }
+  html.op-icons.op-compact .navbar .navbar-nav:not(.navbar-right) > li.op-current > a.op-nav { padding: 0 14px; }
+  html.op-compact .navbar .navbar-nav > li > a.small { padding: 9px 6px; font-size: 12px; line-height: 17px; }
+}
+
+/* Значки в меню. Надпись остаётся для программ чтения с экрана и узкого меню. */
+html:not(.op-icons) .navbar a.op-nav > .op-icon { display: none; }
+.navbar a.op-nav > .op-icon { display: inline-block; vertical-align: middle; }
+.navbar a.op-nav > .op-label { margin-left: 8px; vertical-align: middle; }
+@media (min-width: 768px) {
+  html.op-icons .navbar li:not(.op-current) > a.op-nav > .op-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.op-icons .navbar li:not(.op-current) > a.op-nav > .caret { display: none; }
+  html.op-icons .navbar .navbar-nav:not(.navbar-right) > li > a.op-nav { position: relative; display: flex; align-items: center; justify-content: center; gap: 0; margin: 6px 2px; min-height: 40px; min-width: 44px; padding: 0 11px; border-radius: 10px; line-height: 1; }
+  html.op-icons .navbar .navbar-nav > li.op-current > a.op-nav { background: var(--op-nav-active) !important; color: var(--op-nav-active-text) !important; font-weight: 600; padding: 0 14px; }
+  html.op-icons .navbar .navbar-nav > li.op-current > a.op-nav > .caret { margin-left: 6px; }
+}
+
+/* Окно со ссылкой в оригинальном виде «Личных файлов» */
+#text_link { font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; -webkit-user-select: all; user-select: all; }
+
+/* Новый вид «Личных файлов»: зона загрузки сайта становится узкой полосой над списком */
+html.op-files .container.margin-top .row > .col-md-7 { display: none; }
+html.op-files .container.margin-top .row > .col-md-5 { width: 100%; display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-bottom: 4px; }
+html.op-files .container.margin-top .row > .col-md-5 > .well { margin: 0; padding: 10px; display: flex; align-items: center; }
+html.op-files .container.margin-top .row > .col-md-5 > .well:first-child { flex: 1 1 420px; display: block; }
+html.op-files .container.margin-top .row > .col-md-5 .form-group { margin: 0; }
+html.op-files .container.margin-top .row > .col-md-5 .resumable-drop { margin: 0 !important; padding: 10px; }
+html.op-files .container.margin-top .row > .col-md-5 .well .btn { margin: 0; }
+
+/* Средняя ширина окна: шапка остаётся в одну строку. */
+@media (min-width: 768px) and (max-width: 1169px) {
+  html.op-icons .navbar > .container { width: auto; padding-left: 6px; padding-right: 6px; }
+  html.op-icons .navbar .navbar-header { margin: 0; }
+  html.op-icons .navbar .navbar-brand { margin: 0; padding-left: 4px; padding-right: 6px; font-size: 16px; }
+  html.op-icons .navbar .navbar-collapse { padding: 0; }
+  html.op-icons .navbar .navbar-nav { margin: 0; }
+  html.op-icons .navbar .navbar-nav.navbar-right > li > a { min-height: 52px; padding: 16px 6px; font-size: 12.5px; line-height: 20px; }
+  html.op-icons .navbar .navbar-nav.navbar-right > li > a.small { padding-top: 9px; padding-bottom: 9px; line-height: 17px; }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  html.op-icons .navbar .navbar-nav:not(.navbar-right) > li > a.op-nav { min-width: 34px; margin-left: 1px; margin-right: 1px; padding-left: 7px; padding-right: 7px; }
+  html.op-icons .navbar .navbar-nav > li.op-current > a.op-nav > .op-label { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; line-height: 18px; margin-left: 6px; }
+}

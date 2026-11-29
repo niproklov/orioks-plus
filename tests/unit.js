@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const test=require('node:test');
+const C=require('../orioks-plus/src/schedule-core.js');const raw=require('./data.json');
+const today=new Date(2026,10,28,15,56), A=C.makeAnchor(C.parseWeekText(' 13 неделя 1 числитель'),today), S=C.parseData(raw);
+test('week',()=>{assert.deepEqual(C.parseWeekText('13 неделя\n 1 числитель'),{week:13,cycle:0});assert.equal(C.parseWeekText('2 знаменатель'),null);assert.equal(C.parseWeekText('4 неделя 2 знаменатель').cycle,3);
+ assert.deepEqual(C.weekInfo(new Date(2026,10,29),A),{week:13,cycle:0});assert.deepEqual(C.weekInfo(new Date(2026,10,30),A),{week:14,cycle:1});
+ assert.deepEqual(C.weekInfo(new Date(2026,10,22),A),{week:12,cycle:3});assert.deepEqual(C.weekInfo(new Date(2026,11,21),A),{week:17,cycle:0});});
+test('group',()=>{assert.equal(C.groupFromOption('ПМ-31 (2024 г., бакалавры)'),'ПМ-31');assert.equal(C.groupFromOption('2026 - 2027 год'),null);assert.equal(C.groupFromOption(undefined),null);});
+test('matches ORIOKS upcoming list',()=>{const n=C.nextStudyDay(S.lessons,today,A);assert.equal(C.iso(n.date),'2026-11-30');assert.deepEqual(n.list.map(l=>l.from),['14:00','15:30','17:00']);assert.equal(n.list[0].type,'Лек');assert.equal(n.list[0].name,'Основы цифровой схемотехники');});
+test('merge',()=>{const t=C.dayLessons(S.lessons,2,1);assert.equal(t.length,1);assert.deepEqual([t[0].from,t[0].to,t[0].count],['09:00','18:20',6]);assert.equal(C.dayLessons(S.lessons,6,0).length,3);});
+test('status',()=>{const d=C.dayLessons(S.lessons,6,0),at=(h,m)=>C.withStatus(d,new Date(2026,10,28,h,m)).map(l=>l.status);
+ assert.deepEqual(at(8,0),['next','later','later']);assert.deepEqual(at(9,0),['now','later','later']);assert.deepEqual(at(10,20),['past','next','later']);assert.deepEqual(at(16,0),['past','past','past']);});
+test('bad data',()=>{assert.equal(C.parseData(null),null);assert.equal(C.parseData({Data:[{x:1}]}),null);assert.equal(C.parseData({Data:[]}).lessons.length,0);assert.equal(C.parseData({Data:[null,...raw.Data,raw.Data[0]]}).lessons.length,12);});

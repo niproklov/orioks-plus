@@ -1,0 +1,70 @@
+/* «Уведомления». Все правила действуют только с классом op-notify, без него страница остаётся оригинальной. */
+[data-op-added] { display: none !important; }
+html.op-notify [data-op-added] { display: revert !important; }
+
+/* Отступ снизу: кнопка «Расписание» не закрывает последнюю карточку */
+html.op-notify .container.margin-top { max-width: 940px; padding-bottom: 84px; }
+html.op-notify .container.margin-top > .row { margin: 0; }
+html.op-notify .op-nt-heading[data-op-added] { display: flex !important; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 18px 0 10px; }
+html.op-notify .op-nt-heading h2 { margin: 0; font-size: 22px; font-weight: 700; color: var(--op-text); }
+html.op-notify .op-nt-heading span { font-size: 13px; color: var(--op-muted); }
+
+/* Панель «Отметить как прочтенные» */
+html.op-notify.op-themed .container.margin-top form > .well { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 14px; }
+html.op-notify .container.margin-top form > .well > p { margin: 0 6px 0 0; color: var(--op-muted); font-size: 13px; }
+html.op-notify .container.margin-top form > .well > .btn { margin: 0; padding: 6px 14px; font-size: 13px; white-space: normal; }
+html.op-notify.op-themed .container.margin-top form > .well > .btn[name=closed] { background-color: var(--op-raised) !important; border-color: var(--op-border-strong) !important; color: var(--op-text) !important; }
+
+html.op-notify .op-nt > .summary { margin: 0 2px 8px; font-size: 12px; color: var(--op-muted); }
+html.op-notify .op-nt > table.table,
+html.op-notify .op-nt > table.table > :is(thead, tbody) { display: block; width: 100%; margin: 0; border: 0; }
+
+/* Шапка таблицы превращается в строку «Выбрать все» и сортировку */
+html.op-notify .op-nt > table.table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 0 15px 8px; }
+html.op-notify .op-nt > table.table > thead > tr:not(:first-child) { display: none; }
+html.op-notify .op-nt > table.table > thead > tr > th { display: none; padding: 0; border: 0; font-size: 13px; font-weight: 400; }
+html.op-notify .op-nt > table.table > thead > tr > th.op-c-check { display: flex; align-items: center; gap: 10px; }
+html.op-notify .op-nt > table.table > thead > tr > th.op-sort { display: block; margin-left: auto; }
+html.op-notify .op-nt th.op-sort::before { content: "Сортировать: "; color: var(--op-muted); }
+html.op-notify .op-nt .op-check-label { cursor: pointer; user-select: none; }
+html.op-notify .op-nt > table.table > thead.op-nt-bare { display: none; }
+
+/* Строка — карточка: название сверху, под ним дата и подробности */
+html.op-notify .op-nt > table.table > tbody > tr.op-nt-row {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 8px; padding: 10px 14px;
+  border: 1px solid var(--op-border) !important; border-radius: 12px; background-color: var(--op-surface) !important;
+}
+html.op-notify .op-nt > table.table > tbody > tr.op-nt-row:hover { border-color: var(--op-accent) !important; }
+html.op-notify.op-themed .op-nt > table.table > tbody > tr.op-nt-row > td { display: block; padding: 0; border: 0; background-color: transparent !important; line-height: 1.35; }
+html.op-notify .op-nt td.op-c-title { order: -1; flex: 0 0 100%; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+html.op-notify .op-nt td.op-c-date { font-size: 12px; color: var(--op-muted); }
+html.op-notify.op-themed .op-nt > table.table > tbody > tr.op-nt-row > td:is(.op-c-kind, .op-c-discipline, .op-c-role, .op-c-extra) { padding: 1px 9px; border-radius: 6px; background-color: var(--op-raised) !important; font-size: 12px; overflow-wrap: anywhere; }
+html.op-notify.op-themed .op-nt > table.table > tbody > tr.op-nt-row > td.op-empty { display: none; }
+
+/* Непрочитанное: полоса слева вместо сплошной заливки */
+html.op-notify .op-nt > table.table > tbody > tr.op-nt-row.warning { box-shadow: inset 4px 0 0 var(--op-warn); }
+/* Отмеченное */
+html.op-notify .op-nt > table.table > tbody > tr.op-nt-row:has(input:checked) { background-color: var(--op-selected) !important; border-color: var(--op-accent) !important; }
+
+html.op-notify .op-nt-selectable > table.table > tbody > tr.op-nt-row { padding-left: 48px; }
+html.op-notify .op-nt td.op-c-check { position: absolute; left: 16px; top: 50%; translate: 0 -50%; }
+html.op-notify .op-nt input[type=checkbox] { width: 17px; height: 17px; margin: 0; accent-color: var(--op-accent); color-scheme: var(--op-scheme, light); cursor: pointer; vertical-align: middle; }
+html.op-notify .op-nt td.op-c-check input { position: static; }
+
+/* Ссылка «Просмотр» у объявлений */
+html.op-notify .op-nt > table.table > tbody > tr.op-nt-row:has(> td.op-c-action) { padding-right: 132px; }
+html.op-notify .op-nt td.op-c-action { position: absolute; right: 12px; top: 50%; translate: 0 -50%; }
+html.op-notify .op-nt td.op-c-action a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--op-border-strong); border-radius: 8px; background: var(--op-raised); color: var(--op-text); font-size: 13px; text-decoration: none; }
+html.op-notify .op-nt td.op-c-action a > span[data-op-added] { display: inline !important; }
+
+html.op-notify .op-nt td .empty { padding: 14px; color: var(--op-muted); }
+
+@media (max-width: 520px) {
+  html.op-notify .op-nt-selectable > table.table > tbody > tr.op-nt-row { padding-left: 42px; }
+  html.op-notify .op-nt td.op-c-check { left: 13px; }
+  html.op-notify .op-nt > table.table > tbody > tr.op-nt-row:has(> td.op-c-action) { padding-right: 14px; }
+  html.op-notify .op-nt td.op-c-action { position: static; translate: none; flex: 0 0 100%; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.op-anim.op-notify .op-nt tr.op-nt-row { transition: background-color .18s ease, border-color .18s ease; }
+}

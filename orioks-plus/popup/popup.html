@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Orioks Plus</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="../src/theme.js"></script>
+</head>
+<body>
+  <h1>Orioks Plus <small id="version"></small></h1>
+  <section><h2>Ближайшие пары</h2><div id="lessons"></div></section>
+  <section><h2>Баллы</h2><div id="scores"></div></section>
+  <section>
+    <h2>Тема</h2>
+    <div class="themes" id="themes" role="group" aria-label="Тема"></div>
+    <h2>Настройки</h2>
+    <label><input type="checkbox" data-key="icons"> Значки в меню ОРИОКС</label>
+    <label><input type="checkbox" data-key="anim"> Плавные переходы и анимации</label>
+    <label><input type="checkbox" data-key="study"> Новый вид «Обучения»</label>
+    <label><input type="checkbox" data-key="resources"> Новый вид «Ресурсов»</label>
+    <label><input type="checkbox" data-key="files"> Новый вид «Личных файлов»</label>
+    <label><input type="checkbox" data-key="notify"> Новый вид «Уведомлений»</label>
+    <label><input type="checkbox" data-key="miet"> Новое расписание на miet.ru</label>
+    <p class="muted">Без галочки показывается оригинальная страница. Если вид не изменился, обновите её.</p>
+  </section>
+  <nav><a href="https://orioks.miet.ru/student/student" target="_blank" rel="noopener">ОРИОКС</a> <a href="https://miet.ru/schedule/" target="_blank" rel="noopener">Расписание</a></nav>
+  <script src="../src/schedule-core.js"></script>
+  <script src="../src/shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

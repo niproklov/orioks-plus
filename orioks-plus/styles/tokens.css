@@ -1,0 +1,49 @@
+/* Цвета трёх тем. Переменные наследуются и внутрь Shadow DOM расширения. */
+html.op-soft {
+  --op-scheme: light;
+  --op-bg: #f3ecdc; --op-surface: #faf5e9; --op-raised: #ede3cd; --op-border: #dccfb1; --op-border-strong: #c7b690;
+  --op-text: #43392c; --op-muted: #6e5f49; --op-link: #86470f; --op-link-hover: #5c300a; --op-input: #fffaf0;
+  --op-accent: #8a5a2c; --op-accent-text: #fffaf0; --op-accent-soft: #efdfc0;
+  --op-hover: #efe5ce; --op-stripe: #f6efdf; --op-selected: #ebd8b0;
+  --op-nav: #e6d8b9; --op-nav-text: #3d3224; --op-nav-hover: #dac9a3; --op-nav-active: #8a5a2c; --op-nav-active-text: #fffaf0;
+  --op-pick: #d8b676; --op-pick-text: #2e2414;
+  --op-now: rgba(160,105,35,.13); --op-nowhead: #8a5a2c; --op-dash: #a3906c; --op-chip: #ebe0c7;
+  --op-ok: #53703a; --op-info: #3f6d74; --op-warn: #9a6a14; --op-danger: #a6422c;
+  --op-ok-bg: #e4e9ca; --op-ok-line: #c2cd9b; --op-ok-text: #3c5021;
+  --op-info-bg: #dfe9e0; --op-info-line: #b4ccc0; --op-info-text: #28494a;
+  --op-warn-bg: #f4e2b2; --op-warn-line: #dfc27a; --op-warn-text: #654609;
+  --op-bad-bg: #f2d4c4; --op-bad-line: #dcab93; --op-bad-text: #772c19;
+  --op-qr-bg: #faf5e9; --op-qr-fg: #43301a;
+}
+html.op-light {
+  --op-scheme: light;
+  --op-bg: #f4f6f9; --op-surface: #ffffff; --op-raised: #eef2f6; --op-border: #dbe3ec; --op-border-strong: #bcc9d6;
+  --op-text: #1d2733; --op-muted: #556476; --op-link: #0a6893; --op-link-hover: #05496a; --op-input: #ffffff;
+  --op-accent: #0b6e99; --op-accent-text: #ffffff; --op-accent-soft: #def0fa;
+  --op-hover: #eaf2f8; --op-stripe: #f8fafc; --op-selected: #dcedf9;
+  --op-nav: #0b6e99; --op-nav-text: #ffffff; --op-nav-hover: #095c80; --op-nav-active: #ffffff; --op-nav-active-text: #0a5070;
+  --op-pick: #8ed0f0; --op-pick-text: #12202b;
+  --op-now: rgba(0,125,190,.13); --op-nowhead: #1b6f9c; --op-dash: #8495ab; --op-chip: #e6edf4;
+  --op-ok: #2e7d46; --op-info: #0b6e99; --op-warn: #a86b00; --op-danger: #c0392b;
+  --op-ok-bg: #e2f3e6; --op-ok-line: #bfe0c7; --op-ok-text: #1f5a31;
+  --op-info-bg: #e1f1fa; --op-info-line: #bcdced; --op-info-text: #0c4d6b;
+  --op-warn-bg: #fcf0cf; --op-warn-line: #eed493; --op-warn-text: #6d4a00;
+  --op-bad-bg: #fbe3e0; --op-bad-line: #efbfb9; --op-bad-text: #8a251a;
+  --op-qr-bg: #ffffff; --op-qr-fg: #0a4a68;
+}
+html.op-dark {
+  --op-scheme: dark;
+  --op-bg: #12161c; --op-surface: #1a2029; --op-raised: #222a35; --op-border: #313b49; --op-border-strong: #455264;
+  --op-text: #dce3ec; --op-muted: #9aa8b9; --op-link: #6cc0f0; --op-link-hover: #a5dbf8; --op-input: #0f1319;
+  --op-accent: #1d6f99; --op-accent-text: #ffffff; --op-accent-soft: #17384c;
+  --op-hover: #263445; --op-stripe: #171d25; --op-selected: #283a4e;
+  --op-nav: #17232f; --op-nav-text: #e6edf5; --op-nav-hover: #24394c; --op-nav-active: #8ed0f0; --op-nav-active-text: #12202b;
+  --op-pick: #8ed0f0; --op-pick-text: #12202b;
+  --op-now: rgba(110,190,235,.13); --op-nowhead: #2f5570; --op-dash: #5d7090; --op-chip: #2a3647;
+  --op-ok: #3d9d5d; --op-info: #2c89b3; --op-warn: #b7861f; --op-danger: #c9503f;
+  --op-ok-bg: #1e3d2b; --op-ok-line: #2f5c42; --op-ok-text: #bfe8cd;
+  --op-info-bg: #17384c; --op-info-line: #245672; --op-info-text: #c3e5f8;
+  --op-warn-bg: #473a17; --op-warn-line: #6b581f; --op-warn-text: #f3e1a8;
+  --op-bad-bg: #4a2326; --op-bad-line: #71363a; --op-bad-text: #f5c3c5;
+  --op-qr-bg: #cbe8f8; --op-qr-fg: #12202b;
+}

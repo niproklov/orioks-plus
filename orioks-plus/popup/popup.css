@@ -1,0 +1,18 @@
+html { color-scheme: var(--op-scheme); }
+body { width: 340px; margin: 0; padding: 12px 14px; background: var(--op-bg); color: var(--op-text); font: 14px/1.4 "Segoe UI", Arial, sans-serif; }
+h1 { margin: 0; font-size: 17px; }
+h1 small { font-weight: 400; color: var(--op-muted); }
+h2 { margin: 14px 0 4px; font-size: 13px; color: var(--op-muted); }
+p { margin: 4px 0; }
+.row { display: flex; gap: 8px; padding: 4px 0; border-top: 1px solid var(--op-border); }
+.row b { flex: 0 0 52px; }
+.row span { flex: 1; }
+.row b.super { align-self: flex-start; border-radius: 6px; background: linear-gradient(135deg, #3f97fb 0%, #86c1fc 55%, #c4e2ff 100%); color: #12202b; text-align: center; }
+.muted { color: var(--op-muted); font-size: 12px; }
+label { display: block; padding: 2px 0; }
+input { accent-color: var(--op-accent); }
+.themes { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--op-raised); }
+.themes button { flex: 1; min-height: 28px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.themes button[aria-pressed=true] { background: var(--op-pick); color: var(--op-pick-text); }
+nav { display: flex; gap: 14px; margin-top: 10px; }
+a { color: var(--op-link); }

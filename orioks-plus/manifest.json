@@ -1,0 +1,88 @@
+{
+  "manifest_version": 3,
+  "name": "Orioks Plus",
+  "version": "0.4.1",
+  "description": "Удобный ОРИОКС и расписание МИЭТ: баллы, расписание, личные файлы с QR-ссылками, три темы",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "48": "icons/48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://orioks.miet.ru/*"
+      ],
+      "css": [
+        "styles/tokens.css",
+        "styles/theme.css",
+        "styles/site.css",
+        "styles/motion.css",
+        "styles/notify.css"
+      ],
+      "js": [
+        "src/theme.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://orioks.miet.ru/*"
+      ],
+      "js": [
+        "src/schedule-core.js",
+        "src/shared.js",
+        "src/icons.js",
+        "src/nav.js",
+        "src/settings.js",
+        "src/widget-style.js",
+        "src/widget.js",
+        "src/site.js",
+        "src/study-core.js",
+        "src/study-style.js",
+        "src/study.js",
+        "src/vendor/qrcode.js",
+        "src/files-core.js",
+        "src/files-style.js",
+        "src/files.js",
+        "src/resources-core.js",
+        "src/resources-style.js",
+        "src/resources.js",
+        "src/notify.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://miet.ru/schedule*"
+      ],
+      "css": [
+        "styles/tokens.css"
+      ],
+      "js": [
+        "src/theme.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://miet.ru/schedule*"
+      ],
+      "js": [
+        "src/schedule-core.js",
+        "src/shared.js",
+        "src/miet-style.js",
+        "src/miet.js"
+      ],
+      "run_at": "document_end"
+    }
+  ]
+}

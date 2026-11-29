@@ -1,0 +1,20 @@
+/* Пока расширение перестраивает страницу, содержимое не показывается (не дольше 1,5 с даже при сбое). */
+html.op-wait .container.margin-top { animation: op-hold 1.5s steps(1, end); }
+@keyframes op-hold { from { opacity: 0; } to { opacity: 1; } }
+
+.op-progress { position: fixed; left: 0; top: 0; z-index: 2147483600; height: 3px; width: 85%; background: var(--op-pick, #8ed0f0); transform-origin: left; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Там, где браузер не умеет плавно менять страницы, содержимое проявляется */
+  html.op-anim.op-fade:not(.op-wait) .container.margin-top { animation: op-enter .3s ease-out; }
+  html.op-anim:not(.op-fade).op-revealed .container.margin-top { animation: op-enter .25s ease-out; }
+  html.op-anim :is(a, .btn, button, input, select, textarea, tr, td, .well, .panel, .list-group-item) { transition: background-color .18s ease, color .18s ease, border-color .18s ease, filter .18s ease; }
+  html.op-anim .dropdown.open > .dropdown-menu { animation: op-drop .18s ease-out; }
+  html.op-anim .popover.in { animation: op-enter .18s ease-out; }
+  html.op-anim .op-progress { animation: op-progress 6s cubic-bezier(.1, .7, .2, 1); }
+  html.op-anim .navbar { view-transition-name: op-navbar; }
+  html.op-anim::view-transition-old(root), html.op-anim::view-transition-new(root) { animation-duration: .24s; }
+}
+@keyframes op-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes op-drop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes op-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

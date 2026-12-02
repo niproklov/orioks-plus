@@ -38,6 +38,10 @@ button.tr { align-items: stretch; min-height: 38px; padding: 0; border: 0; borde
 button.tr[aria-pressed=true] { background: var(--sel); }
 .th { font-size: 12px; color: var(--muted); text-align: center; }
 .th span { padding: 6px 0; }
+.th button { display: block; width: 100%; min-height: 30px; padding: 6px 0; border: 0; background: transparent; color: inherit; font-size: 12px; }
+.th button:hover { background: var(--op-hover, #eaf2f8); }
+.th button.now:hover { background: var(--nowhead); filter: brightness(1.15); }
+.th button[aria-pressed=true] { background: var(--pick); color: var(--pick-text); font-weight: 700; box-shadow: inset 0 -3px 0 var(--nowhead); }
 .th span:first-child { padding-left: 14px; text-align: left; }
 .th .now { background: var(--nowhead); color: #fff; font-weight: 700; }
 .subject { align-self: center; display: flex; align-items: center; gap: 7px; padding: 2px 8px 2px 10px; font-size: 13px; line-height: 1.2; min-width: 0; }
@@ -48,6 +52,7 @@ button.tr[aria-pressed=true] { background: var(--sel); }
 .total small { width: 26px; font-size: 11px; color: var(--muted); }
 .cell { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 2px 1px; min-width: 0; }
 .cell.now { background: var(--now); }
+.cell.sel { background: var(--sel); }
 .km { width: 100%; max-width: 34px; height: 26px; border: 1px solid transparent; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--ink); }
 .cell.two .km { height: 17px; }
 .cell.many .km { height: 13px; font-size: 10px; }
@@ -73,10 +78,13 @@ button.tr[aria-pressed=true] { background: var(--sel); }
 .line > button span + span { font-size: 11px; line-height: 14px; color: var(--muted); }
 .line > .value { display: flex; justify-content: flex-end; }
 .score { min-width: 66px; padding: 4px 3px; border-radius: 7px; text-align: center; font-size: 13px; font-weight: 700; }
-.line input { width: 66px; height: 25px; border: 1px dashed var(--dash); border-radius: 7px; background: transparent; text-align: center; font-size: 13px; }
-.line input.late { border-color: #e09a10; }
+.pend { min-width: 66px; padding: 3px 3px; border: 1px dashed var(--dash); border-radius: 7px; text-align: center; font-size: 13px; color: var(--muted); }
+.pend.late { border: 2px dashed #e09a10; padding: 2px 3px; }
+.line.wk { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 72px; column-gap: 14px; }
+.line.wk > .to-subject span { font-weight: 600; }
+.line.wk > .to-subject:hover span { color: var(--link); text-decoration: underline; }
+.panel-head .small-btn { margin-left: auto; }
 .under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; font-size: 13px; }
-.result { color: var(--link); }
 .actions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 
 .info { flex: 1 1 340px; max-width: 360px; display: flex; flex-direction: column; gap: 7px; padding: 8px 12px; background: var(--soft); border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
@@ -89,6 +97,13 @@ button.tr[aria-pressed=true] { background: var(--sel); }
 .facts { align-items: baseline; }
 .facts .label { margin: 0; }
 /* Узкое окно: названия предметов остаются на месте, недели прокручиваются */
+@media (max-width: 640px) {
+  .line.wk { grid-template-columns: minmax(0, 1fr) 72px; grid-template-areas: "s v" "k v"; row-gap: 0; padding: 4px 0; }
+  .line.wk > .to-subject { grid-area: s; }
+  .line.wk > button:nth-child(2) { grid-area: k; }
+  .line.wk > .value { grid-area: v; }
+  .th button { min-height: 38px; }
+}
 @media (max-width: 900px) {
   .table { --name-width: 140px; }
   .th span:first-child, .subject { position: sticky; left: 0; z-index: 1; align-self: stretch; background: var(--bg); }

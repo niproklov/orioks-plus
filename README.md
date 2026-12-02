@@ -4,7 +4,7 @@
 
 **Удобный ОРИОКС и расписание МИЭТ прямо в браузере**
 
-![Версия](https://img.shields.io/badge/версия-0.5.0-2b8fd9)
+![Версия](https://img.shields.io/badge/версия-0.5.1-2b8fd9)
 ![Chrome](https://img.shields.io/badge/Chrome-расширение-4285F4?logo=googlechrome&logoColor=white)
 ![Firefox](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 ![Лицензия](https://img.shields.io/badge/лицензия-MIT-3da639)
@@ -73,7 +73,7 @@ Orioks Plus обновляет вид [ОРИОКС](https://orioks.miet.ru) и 
 
 ### Chrome
 
-1. Распакуйте `orioks-plus-0.5.0.zip`.
+1. Распакуйте `orioks-plus-0.5.1.zip`.
 2. Откройте `chrome://extensions`.
 3. Включите **«Режим разработчика»**.
 4. Нажмите **«Загрузить распакованное расширение»** и выберите папку `orioks-plus`.
@@ -84,7 +84,7 @@ Orioks Plus обновляет вид [ОРИОКС](https://orioks.miet.ru) и 
 
 1. Откройте `about:debugging#/runtime/this-firefox`.
 2. Нажмите **«Загрузить временное дополнение»**.
-3. Выберите `orioks-plus-0.5.0-firefox.zip`.
+3. Выберите `orioks-plus-0.5.1-firefox.zip`.
 
 Временное дополнение пропадает после перезапуска браузера. Если на сайте ничего не изменилось, проверьте в `about:addons` разрешения расширения для `orioks.miet.ru` и `miet.ru`.
 

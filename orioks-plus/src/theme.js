@@ -5,7 +5,7 @@
   const MIRROR = 'orioksPlus:look';
   const THEMES = ['light', 'soft', 'dark'];
   const NAMES = { soft: 'Мягкая', light: 'Светлая', dark: 'Тёмная' };
-  const DEFAULTS = { theme: 'light', anim: true, icons: true, study: true, resources: true, files: true, notify: true, miet: true };
+  const DEFAULTS = { theme: 'light', anim: true, icons: true, study: true, resources: true, files: true, notify: true, news: true, miet: true };
   const root = document.documentElement;
   const onOrioks = location.hostname === 'orioks.miet.ru';
   const listeners = new Set();
@@ -56,7 +56,7 @@
 
   // Страницы, которые расширение перестраивает, показываются уже готовыми.
   const rebuilt = (location.pathname === '/student/student' && settings.study) || (location.pathname.startsWith('/personal/files') && settings.files)
-    || (location.pathname.startsWith('/notification') && settings.notify);
+    || (location.pathname.startsWith('/notification') && settings.notify) || (location.pathname === '/' && settings.news);
   if (onOrioks && rebuilt) root.classList.add('op-wait');
 
   globalThis.OrioksPlusTheme = {

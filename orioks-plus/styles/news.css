@@ -1,0 +1,10 @@
+/* «Новости» на главной: оригинальная таблица скрывается, только когда новый вид построен. */
+html.op-news #news > table { display: none !important; }
+@media (max-width: 640px) { html.op-news .container.margin-top { padding-left: 4px; padding-right: 4px; } }
+
+/* Кнопка «Архив» в окне колокольчика */
+.op-archive-row { padding: 8px; }
+.op-archive { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #bcc9d6; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none !important; }
+html.op-themed .op-archive { background: var(--op-accent); border-color: var(--op-accent); color: var(--op-accent-text) !important; }
+html.op-themed .op-archive:hover, html.op-themed .op-archive:focus { filter: brightness(1.1); text-decoration: none !important; }
+.op-archive svg { flex: none; }

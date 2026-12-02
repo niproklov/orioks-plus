@@ -82,7 +82,7 @@
     el('footer', {}, updated, fullLink),
   );
 
-  const openButton = el('button', { class: 'fab', type: 'button', title: 'Расписание', 'aria-label': 'Расписание', 'aria-controls': 'panel', onclick: () => setOpen(!state.ui.open) }, 'Расписание');
+  const openButton = el('button', { class: 'fab', type: 'button', title: 'Расписание', 'aria-label': 'Расписание', 'aria-controls': 'panel', onclick: () => setOpen(!state.ui.open) }, globalThis.OrioksPlusIcons.icon('calendar', 24));
   root.append(panel, openButton);
   shadow.append(el('style', {}, globalThis.OrioksPlusWidgetCss), root);
 

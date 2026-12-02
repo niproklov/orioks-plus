@@ -58,6 +58,8 @@
         "src/resources-style.js",
         "src/resources.js",
         "src/news-core.js",
+        "src/teachers-core.js",
+        "src/teachers.js",
         "src/news-style.js",
         "src/news.js",
         "src/bell.js",

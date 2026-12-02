@@ -29,7 +29,7 @@ with zipfile.ZipFile(firefox_zip, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(p, p.relative_to(FF))
 source_zip = ROOT / f'orioks-plus-{version}-source.zip'
 # Тесты перечислены явно, чтобы в архив не попали локальные данные для проверок.
-extra = ['README.md', 'build.py'] + [f'tests/{name}' for name in ('unit.js', 'files.test.js', 'news.test.js', 'resources.test.js', 'ffshim.test.js', 'data.json')]
+extra = ['README.md', 'build.py'] + [f'tests/{name}' for name in ('unit.js', 'files.test.js', 'news.test.js', 'teachers.test.js', 'resources.test.js', 'ffshim.test.js', 'data.json')]
 with zipfile.ZipFile(source_zip, 'w', zipfile.ZIP_DEFLATED) as z:
     top = pathlib.Path(f'orioks-plus-{version}-source')
     for name in extra:

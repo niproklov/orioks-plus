@@ -70,6 +70,53 @@ ul { margin: 0; padding: 0; list-style: none; }
 .d2 + ul .row a, .node > .d2 ~ ul .row a { padding-left: 52px; }
 mark { padding: 0 1px; border-radius: 3px; background: var(--op-accent-soft, #def0fa); color: inherit; box-shadow: inset 0 -2px 0 var(--accent); }
 
+/* Вкладки «Новости ВУЗа» и «Сообщения преподавателей» */
+.pane { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pane > * { min-width: 0; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-bottom: -1px; padding: 0 18px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-size: 15px; }
+.tab:hover { background: var(--op-hover, #eaf2f8); }
+.tab[aria-selected=true] { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
+.tab .short { display: none; }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 700; }
+
+.trow { border-bottom: 1px solid var(--line); }
+.trow.unread { box-shadow: inset 4px 0 0 var(--op-warn, #a86b00); }
+.trow.open { background: var(--soft); }
+.thead { display: grid; grid-template-columns: 16px 250px minmax(0, 1fr) 150px 92px 40px; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; background: transparent; text-align: left; }
+.thead:hover { background: var(--op-hover, #eaf2f8); }
+.trow.open .thead:hover { background: transparent; }
+.thead > svg { color: var(--muted); }
+.trow:not(.open) .thead > svg { transform: rotate(-90deg); }
+.m { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 13px; }
+.m svg { flex: none; }
+.m span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m.subj { font-size: 13.5px; }
+.ttitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
+.trow.unread .ttitle { font-weight: 600; }
+.trow.open .ttitle { font-weight: 600; white-space: normal; }
+.tbody { max-width: 1280px; padding: 2px 24px 14px 306px; }
+.tbody p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.tbody a.ext { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.tfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; font-size: 12.5px; }
+.tfoot .site { display: flex; align-items: center; gap: 6px; color: var(--link); font-size: 13px; font-weight: 500; }
+.notice .inline { padding: 0; border: 0; background: transparent; color: inherit; text-decoration: underline; }
+.tcontrols .chips { flex: 1; align-items: center; min-width: 0; }
+.refresh { margin-left: auto; color: var(--muted); }
+.refresh:disabled { opacity: .6; cursor: default; }
+.menuwrap { position: relative; }
+.subjectchip { display: inline-flex; align-items: center; gap: 8px; max-width: 320px; }
+.subjectchip .lbl { overflow: hidden; text-overflow: ellipsis; }
+.scrim { position: fixed; inset: 0; z-index: 4; }
+.menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: 330px; max-height: 60vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); box-shadow: 0 12px 32px rgba(0, 0, 0, .25); }
+.mtitle { display: none; }
+.opt { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 14px; border: 0; background: transparent; text-align: left; font-size: 14px; }
+.opt:hover { background: var(--op-hover, #eaf2f8); }
+.opt[aria-selected=true] { background: var(--soft); font-weight: 500; }
+.opt .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt .c { font-size: 12.5px; color: var(--muted); }
+.mnote { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+
 @media (max-width: 640px) {
   .root { padding: 12px 10px 14px; gap: 10px; border-radius: 0; }
   h2 { font-size: 22px; }
@@ -92,9 +139,28 @@ mark { padding: 0 1px; border-radius: 3px; background: var(--op-accent-soft, #de
   .row time, .row .tag { display: none; }
   .row .when { display: block; order: 2; font-size: 12.5px; color: var(--muted); }
   .d2 + ul .row a, .node > .d2 ~ ul .row a { padding-left: 36px; }
+  .tab { flex: 1; min-width: 0; gap: 6px; padding: 0 6px; font-size: 13.5px; white-space: nowrap; }
+  .tab .long { display: none; }
+  .tab .short { display: inline; }
+  .thead { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; min-height: 72px; padding: 10px 12px; }
+  .thead > svg { align-self: flex-start; margin-top: 2px; margin-right: -2px; }
+  .ttitle { flex: 1 1 calc(100% - 34px); order: 1; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.3; }
+  .trow.open .ttitle { display: block; }
+  .m.subj { order: 2; flex: 0 0 100%; padding-left: 30px; font-size: 12.5px; }
+  .m.who, .m.when, .m.cm { order: 3; font-size: 12.5px; }
+  .m.who { margin-left: 30px; }
+  .tbody { padding: 0 14px 6px 42px; }
+  .tfoot .site { min-height: 44px; font-size: 14px; }
+  .refresh { margin-left: 0; }
+  .tcontrols .chips { flex: 0 0 auto; max-width: calc(100% + 20px); }
+  .scrim { background: rgba(0, 0, 0, .45); z-index: 6; }
+  .menu { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 7; width: auto; max-height: 70vh; padding-bottom: 12px; border-radius: 16px 16px 0 0; }
+  .mtitle { display: block; padding: 14px 16px 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .opt { height: 52px; padding: 0 16px; font-size: 15px; }
+  .mnote { padding: 12px 16px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .anim .row a, .anim .gh, .anim .chip, .anim .seg button { transition: background-color .15s, border-color .15s; }
+  .anim .row a, .anim .gh, .anim .chip, .anim .seg button, .anim .tab, .anim .thead { transition: background-color .15s, border-color .15s; }
   .anim .list.swap { animation: appear .2s ease-out; }
 }
 @keyframes appear { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }

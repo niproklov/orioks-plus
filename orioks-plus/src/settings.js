@@ -54,9 +54,10 @@ footer .primary { background: var(--op-accent, #0b6e99); border-color: var(--op-
     ['files', 'Новый вид «Личных файлов»', '', true],
     ['notify', 'Новый вид «Уведомлений»', '', false],
     ['news', 'Новый вид «Новостей» и архив', 'Поиск, группы по месяцам и семестрам на главной', true],
+    ['teachers', 'Сообщения преподавателей в «Новостях»', 'Вкладка рядом с новостями ВУЗа; читает страницы предметов', true],
     ['miet', 'Новое расписание на miet.ru', '', false],
   ];
-  const SECTIONS = ['study', 'resources', 'files', 'notify', 'news', 'miet'];
+  const SECTIONS = ['study', 'resources', 'files', 'notify', 'news', 'teachers', 'miet'];
 
   const initial = {};
   const reload = el('button', { type: 'button', class: 'primary', onclick: () => location.reload() }, 'Обновить страницу');

@@ -146,7 +146,39 @@
     } catch { return ''; }
   }
 
-  const api = { TYPES, fileType, parseDate, semesterStarts, studyPosition, byMonths, byWeeks, newestFirst, countTitle, safeLink, weekRange, academicYear, MONTH_NAMES };
+  // ---------- Поиск ----------
+  const fold = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
+  const queryWords = (query) => fold(query).split(/\s+/).filter(Boolean);
+
+  /** Каждое слово запроса должно встретиться в названии файла (где угодно, в том числе в расширении); ё и е не различаются. */
+  function matches(name, query) {
+    const q = queryWords(query);
+    if (!q.length) return true;
+    const text = fold(name);
+    return q.every((w) => text.includes(w));
+  }
+
+  /** Названия файлов, подходящие под запрос, в прежнем порядке. */
+  const search = (files, query) => (queryWords(query).length ? files.filter((f) => matches(f.name, query)) : files);
+
+  /** Название отрезками; hit: true у найденной части. Склеенные отрезки дают исходную строку без потерь. */
+  function highlight(name, query) {
+    const text = String(name);
+    const q = queryWords(query);
+    const low = fold(text);
+    if (!q.length || low.length !== text.length) return [{ text, hit: false }];
+    const marked = new Array(text.length).fill(false);
+    for (const w of q) for (let at = low.indexOf(w); at !== -1; at = low.indexOf(w, at + 1)) marked.fill(true, at, at + w.length);
+    const parts = [];
+    for (let i = 0; i < text.length; i++) {
+      const last = parts[parts.length - 1];
+      if (last && last.hit === marked[i]) last.text += text[i];
+      else parts.push({ text: text[i], hit: marked[i] });
+    }
+    return parts.length ? parts : [{ text, hit: false }];
+  }
+
+  const api = { TYPES, matches, search, highlight, fileType, parseDate, semesterStarts, studyPosition, byMonths, byWeeks, newestFirst, countTitle, safeLink, weekRange, academicYear, MONTH_NAMES };
   globalThis.OrioksPlusFiles = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

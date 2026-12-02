@@ -14,7 +14,8 @@
   try {
     const pane = document.getElementById('news');
     const table = pane?.querySelector(':scope > table');
-    if (!table || !(await getSettings()).news) return;
+    const settings = await getSettings();
+    if (!table || !settings.news) return;
 
     const items = N.parseItems([...table.querySelectorAll('tr')].map((tr) => ({
       dateText: tr.cells[0]?.textContent, title: tr.cells[1]?.textContent, href: tr.cells[2]?.querySelector('a[href]')?.getAttribute('href'), base: location.href,
@@ -22,7 +23,8 @@
     // Строки есть, но ни одна не распознана — формат изменился, остаётся сайт как есть.
     if (!items.length) return;
 
-    const ui = { group: 'months', ...(await store.get('newsUi')) };
+    const ui = { group: 'months', tab: 'news', ...(await store.get('newsUi')) };
+    const teachersEnabled = settings.teachers !== false && Boolean(globalThis.OrioksPlusTeachers?.create);
     const query = { text: '', filter: 'all' };
     let overrides = new Map();
     let starts = F.semesterStarts(await store.get('semesters'));
@@ -63,6 +65,7 @@
         semestersState = starts.length ? 'done' : 'failed';
       }
       render();
+      teachers?.render();
     }
 
     // ---------- Каркас ----------
@@ -75,14 +78,61 @@
     notice.hidden = true;
     const found = el('p', { class: 'found', role: 'status' });
     const list = el('div', { class: 'list' });
-    const root = el('div', { class: 'root' },
-      el('div', { class: 'head' }, el('h2', {}, 'Новости'), countText),
+    const newsPane = el('div', { class: 'pane', id: 'op-news-pane', role: 'tabpanel' },
       el('label', { class: 'search' }, icon('search', 18), input, clear),
       controls, notice, found, list);
+    const tabBadge = el('span', { class: 'badge' });
+    tabBadge.hidden = true;
+    const tabNews = el('button', { type: 'button', role: 'tab', class: 'tab', 'aria-controls': 'op-news-pane', onclick: () => setTab('news') },
+      icon('news', 18), el('span', {}, 'Новости ВУЗа'));
+    const tabTeachers = el('button', { type: 'button', role: 'tab', class: 'tab', 'aria-controls': 'op-teachers', onclick: () => setTab('teachers') },
+      icon('chat', 18), el('span', { class: 'long' }, 'Сообщения преподавателей'), el('span', { class: 'short' }, 'От преподавателей'), tabBadge);
+    const tabs = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Раздел' }, tabNews, tabTeachers);
+    tabs.hidden = !teachersEnabled;
+    const root = el('div', { class: 'root' },
+      el('div', { class: 'head' }, el('h2', {}, 'Новости'), countText), tabs, newsPane);
     host = el('div', { id: 'orioks-plus-news' });
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.append(el('style', {}, globalThis.OrioksPlusNewsCss), root);
 
+    // ---------- Сообщения преподавателей ----------
+    let newsSummary = '';
+    const teachers = teachersEnabled ? globalThis.OrioksPlusTeachers.create({
+      el, icon, store, pageFetch, N, F, ui, shadow,
+      starts: () => starts,
+      setGroup: (group) => setGroup(group),
+      onChange: () => updateTabs(),
+    }) : null;
+    if (teachers) newsPane.after(teachers.panel);
+    const activeTab = () => (teachers && ui.tab === 'teachers' ? 'teachers' : 'news');
+    function updateTabs() {
+      const tab = activeTab();
+      tabNews.setAttribute('aria-selected', String(tab === 'news'));
+      tabTeachers.setAttribute('aria-selected', String(tab === 'teachers'));
+      tabNews.tabIndex = tab === 'news' ? 0 : -1;
+      tabTeachers.tabIndex = tab === 'teachers' ? 0 : -1;
+      const fresh = teachers ? teachers.newCount() : 0;
+      tabBadge.hidden = !fresh;
+      tabBadge.textContent = String(fresh);
+      tabTeachers.setAttribute('aria-label', 'Сообщения преподавателей' + (fresh ? `, новых: ${fresh}` : ''));
+      countText.textContent = tab === 'teachers' ? teachers.summary() : newsSummary;
+    }
+    function setTab(tab, focus = false) {
+      ui.tab = teachers && tab === 'teachers' ? 'teachers' : 'news';
+      store.set('newsUi', { group: ui.group, tab: ui.tab });
+      newsPane.hidden = activeTab() !== 'news';
+      if (teachers) teachers.panel.hidden = activeTab() !== 'teachers';
+      if (activeTab() === 'teachers') teachers.show();
+      updateTabs();
+      if (focus) (activeTab() === 'teachers' ? tabTeachers : tabNews).focus();
+    }
+    tabs.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      setTab(activeTab() === 'news' ? 'teachers' : 'news', true);
+    });
+
+    const activeInput = () => (activeTab() === 'teachers' ? teachers.input : input);
     function setQuery(text) {
       query.text = text;
       clear.hidden = !text;
@@ -97,8 +147,8 @@
       if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (!host.isConnected || !host.getClientRects().length) return;
         e.preventDefault();
-        input.focus();
-        input.select();
+        activeInput().focus();
+        activeInput().select();
       }
     });
 
@@ -137,7 +187,7 @@
 
     const chip = (label, pressed, onClick, extra = {}) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(pressed), onclick: onClick, ...extra }, label);
     const setFilter = (filter) => { query.filter = filter; overrides = new Map(); render(true); };
-    const setGroup = (group) => { ui.group = group; store.set('newsUi', { group }); overrides = new Map(); render(true); if (group === 'courses') loadSemesters(); };
+    const setGroup = (group) => { ui.group = group; store.set('newsUi', { group, tab: ui.tab }); overrides = new Map(); render(true); teachers?.render(true); if (group === 'courses') loadSemesters(); };
 
     function render(swap = false, focusKey = '') {
       const mode = modeOf();
@@ -149,7 +199,8 @@
       const tree = searching() ? treeFor(mode, chosen) : full;
       const open = N.defaultOpen(tree, mode);
 
-      countText.textContent = N.countTitle(items.length) + (unreadKnown ? ` · непрочитанных: ${unread.size}` : '');
+      newsSummary = N.countTitle(items.length) + (unreadKnown ? ` · непрочитанных: ${unread.size}` : '');
+      updateTabs();
       notice.hidden = !(ui.group === 'courses' && !starts.length);
       notice.textContent = semestersState === 'failed'
         ? 'Не удалось узнать даты семестров. Откройте «Обучение» и вернитесь сюда; пока записи разделены по месяцам.' : 'Узнаю даты семестров…';
@@ -196,14 +247,18 @@
     Theme.onChange((settings) => root.classList.toggle('anim', settings.anim));
     table.before(host);
     page.classList.add('op-news');
+    setTab(location.hash === '#teachers' ? 'teachers' : location.hash === '#archive' ? 'news' : ui.tab);
     render();
     Theme.ready();
     loadUnread();
     loadSemesters();
+    teachers?.start();
 
     // Ссылка «Архив» из колокольчика приводит сюда же.
     const arrive = () => {
+      if (location.hash === '#teachers' && teachers) { setTab('teachers'); host.scrollIntoView({ block: 'start' }); return; }
       if (location.hash !== '#archive') return;
+      setTab('news');
       host.scrollIntoView({ block: 'start' });
       input.focus({ preventScroll: true });
     };

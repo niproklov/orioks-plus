@@ -18,6 +18,17 @@ h2 { margin: 0; font-size: 20px; }
 .seg button[aria-pressed=true] { background: var(--op-pick, #8ed0f0); color: var(--op-pick-text, #12202b); }
 label.group { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 select { height: 34px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--text); padding: 0 8px; font-size: 13px; }
+.find { margin-bottom: 10px; }
+.search { display: flex; align-items: center; gap: 10px; height: 40px; max-width: 520px; padding: 0 6px 0 12px; border: 1px solid var(--op-border-strong, #bcc9d6); border-radius: 10px; background: var(--op-input, #fff); cursor: text; }
+.search:focus-within { border-color: var(--op-accent, #0b6e99); box-shadow: 0 0 0 1px var(--op-accent, #0b6e99); }
+.search svg { flex: none; color: var(--muted); }
+.search input { flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; background: transparent; font-size: 14px; -webkit-appearance: none; appearance: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.search .clear { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.search .clear:hover { background: var(--soft); }
+mark { padding: 0 1px; border-radius: 3px; background: var(--op-accent-soft, #def0fa); color: inherit; box-shadow: inset 0 -2px 0 var(--op-accent, #0b6e99); }
+.empty p { margin: 0 0 10px; }
 .content { margin-bottom: 90px; }
 .notice { padding: 9px 12px; margin-bottom: 10px; border: 1px solid var(--op-warn-line, #eed493); border-radius: 10px; background: var(--op-warn-bg, #fcf0cf); color: var(--op-warn-text, #6d4a00); }
 .empty { padding: 30px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
@@ -42,6 +53,8 @@ a.act:hover { text-decoration: none; }
 .act.delete { background: transparent; color: var(--op-danger, #c0392b); }
 .act.delete:hover { background: var(--op-bad-bg, #fbe3e0); color: var(--op-bad-text, #8a251a); }
 @media (max-width: 640px) {
+  .search { height: 48px; max-width: none; }
+  .search .clear { width: 44px; height: 44px; }
   .list li { grid-template-columns: 30px minmax(0,1fr) auto; row-gap: 0; }
   .list .file-icon { grid-row: span 2; }
   .list time { grid-column: 2; grid-row: 2; }

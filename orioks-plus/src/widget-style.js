@@ -16,15 +16,16 @@ button { cursor: pointer; }
 button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
 
 .fab {
-  height: 44px; border: 0; border-radius: 22px; padding: 0 20px;
-  background: var(--accent); color: var(--accent-text); font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 48px; height: 48px; border: 0; border-radius: 50%; padding: 0;
+  background: var(--accent); color: var(--accent-text);
   box-shadow: 0 4px 14px rgba(0,0,0,.3);
 }
+.fab svg { display: block; }
 /* В новом виде «Обучения» и «Личных файлов» кнопка помещается в боковое поле и не закрывает страницу */
 @media (min-width: 1100px) {
   .root.edge { right: 20px; }
-  .root.edge .fab { width: 42px; height: 42px; padding: 0; font-size: 0; }
-  .root.edge .fab::after { content: "📅"; font-size: 19px; }
+  .root.edge .fab { width: 44px; height: 44px; }
 }
 /* Поле по бокам контейнера сужается вместе с окном */
 @media (min-width: 1200px) { .root.edge { right: clamp(8px, calc((100vw - 1170px) / 2 - 36px), 24px); } }

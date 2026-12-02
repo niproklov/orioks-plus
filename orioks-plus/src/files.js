@@ -104,7 +104,9 @@
     }
 
     // ---------- Список и плитки ----------
-    const nameLink = (f) => el('a', { class: 'name', href: f.open, target: '_blank', rel: 'noopener', title: `${f.name} · ${f.type.title}` }, f.name);
+    let query = '';
+    const nameLink = (f) => el('a', { class: 'name', href: f.open, target: '_blank', rel: 'noopener', title: `${f.name} · ${f.type.title}` },
+      F.highlight(f.name, query).map((part) => (part.hit ? el('mark', {}, part.text) : part.text)));
     const actions = (f) => el('div', { class: 'actions' },
       // Атрибут download: браузер сохраняет файл, а не открывает его.
       el('a', { class: 'act download', href: f.open, download: f.name, title: 'Скачать', 'aria-label': `Скачать ${f.name}` }, icon('download', 16), el('span', {}, 'Скачать')),
@@ -124,6 +126,7 @@
     const tiles = (items) => el('ul', { class: 'tiles' }, items.map((f) => el('li', { 'data-id': f.id }, picture(f, 52), nameLink(f), stamp(f, true), actions(f))));
     const count = (items) => el('small', {}, F.countTitle(items.length));
 
+    let shown = files;
     function grouped() {
       if (ui.group === 'weeks') {
         if (!starts.length) {
@@ -131,12 +134,12 @@
             ? 'Не удалось узнать даты семестров. Откройте «Обучение» и вернитесь сюда; пока файлы разделены по месяцам.' : 'Узнаю даты семестров…'),
           months()];
         }
-        return F.byWeeks(files, starts).map((s) => el('section', {}, el('h3', {}, s.title, count(s.files)),
+        return F.byWeeks(shown, starts).map((s) => el('section', {}, el('h3', {}, s.title, count(s.files)),
           s.weeks.map((w) => [w.title && el('h4', {}, w.title, ' ', count(w.files)), list(w.files)])));
       }
       return months();
     }
-    const months = () => F.byMonths(files).map((g) => el('section', {}, el('h3', {}, g.title, count(g.files)), list(g.files)));
+    const months = () => F.byMonths(shown).map((g) => el('section', {}, el('h3', {}, g.title, count(g.files)), list(g.files)));
 
     // ---------- Страница ----------
     const mount = (id) => {
@@ -153,7 +156,20 @@
     host = lower.element;
     const top = el('div', { class: 'top' });
     const content = el('div', { class: 'content' });
-    upper.root.append(top);
+    // Поле поиска стоит отдельно от верхней строки: она перестраивается при каждом выборе, а поле не должно терять курсор.
+    const input = el('input', { type: 'search', placeholder: 'Поиск по названию файла', 'aria-label': 'Поиск по названию файла', autocomplete: 'off', spellcheck: 'false' });
+    const clear = el('button', { type: 'button', class: 'clear', 'aria-label': 'Очистить поиск', onclick: () => { input.value = ''; setQuery(''); input.focus(); } }, icon('close', 16));
+    clear.hidden = true;
+    const find = el('div', { class: 'find' }, el('label', { class: 'search' }, icon('search', 18), input, clear));
+    const resetSearch = () => { input.value = ''; setQuery(''); input.focus(); };
+    function setQuery(text) {
+      query = text;
+      clear.hidden = !text;
+      render();
+    }
+    input.addEventListener('input', () => setQuery(input.value));
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { e.stopPropagation(); resetSearch(); } });
+    upper.root.append(top, find);
     lower.root.append(content, dialog);
 
     const segment = (label, options, current, onPick) => el('div', { class: 'seg', role: 'group', 'aria-label': label },
@@ -176,9 +192,11 @@
           el('option', { value: 'months' }, 'по месяцам'), el('option', { value: 'weeks' }, 'по курсам и учебным неделям'));
         select.value = ui.group;
       }
+      shown = F.search(files, query);
+      find.hidden = !files.length;
       top.replaceChildren(...[
         el('h2', {}, 'Личные файлы'),
-        el('span', { class: 'muted' }, F.countTitle(files.length)),
+        el('span', { class: 'muted', role: 'status' }, query.trim() ? `Найдено ${shown.length} из ${files.length}` : F.countTitle(files.length)),
         segment('Расположение', [['list', 'Список', 'list'], ['tiles', 'Плитки', 'tiles']], ui.layout, (layout) => change({ layout })),
         select && el('label', { class: 'group' }, 'Разделить', select),
       ].filter(Boolean));
@@ -187,7 +205,8 @@
       // Оригинальная таблица скрывается, только когда новый вид строится.
       page.classList.add('op-files');
       const body = !files.length ? el('div', { class: 'empty' }, 'Файлов пока нет. Загрузите их в поле выше.')
-        : ui.layout === 'tiles' ? tiles(F.newestFirst(files)) : grouped();
+        : !shown.length ? el('div', { class: 'empty' }, el('p', {}, `Ничего не найдено по запросу «${query.trim()}».`), el('button', { type: 'button', class: 'act', onclick: resetSearch }, 'Сбросить поиск'))
+        : ui.layout === 'tiles' ? tiles(F.newestFirst(shown)) : grouped();
       content.replaceChildren(...[body].flat(Infinity).filter(Boolean));
       if (ui.layout === 'list' && ui.group === 'weeks') loadSemesters();
     }

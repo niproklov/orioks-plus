@@ -15,3 +15,20 @@ test('groups',()=>{const files=['28 нояб. 2026 г., 10:00:00','2 нояб. 2
  const w=F.byWeeks(files,starts);assert.deepEqual(w.map(s=>s.title),['3 курс · 1 семестр','2 курс · 2 семестр','Дата неизвестна']);assert.deepEqual(w[0].weeks.map(x=>x.title),['Неделя 13 · 23–29 ноября','Неделя 10 · 2–8 ноября','Неделя 9 · 26 октября – 1 ноября']);assert.deepEqual(w[1].weeks.map(x=>x.title),['Неделя 20 · 15–21 июня']);});
 test('links and counts',()=>{assert.equal(F.safeLink('javascript:alert(1)','https://orioks.miet.ru/'),'');assert.equal(F.safeLink(null,'https://orioks.miet.ru/'),'');assert.equal(F.safeLink('/storage/d/1/a/Отчёт (1).pdf','https://orioks.miet.ru/personal/files/index'),'https://orioks.miet.ru/storage/d/1/a/%D0%9E%D1%82%D1%87%D1%91%D1%82%20(1).pdf');
  assert.deepEqual([1,2,5,11,21,101].map(F.countTitle),['1 файл','2 файла','5 файлов','11 файлов','21 файл','101 файл']);});
+test('search by file name',()=>{
+ const f=['Lab6 Variant3 N12 (1).sql','Отчёт по ЛР5.docx','scheme.ms12','notes.txt'].map(name=>({name}));
+ const names=q=>F.search(f,q).map(x=>x.name);
+ assert.deepEqual(names(''),f.map(x=>x.name));assert.deepEqual(names('   '),f.map(x=>x.name));
+ assert.deepEqual(names('variant n12'),['Lab6 Variant3 N12 (1).sql']);
+ assert.deepEqual(names('SQL'),['Lab6 Variant3 N12 (1).sql']);assert.deepEqual(names('.docx'),['Отчёт по ЛР5.docx']);
+ assert.deepEqual(names('отчет'),['Отчёт по ЛР5.docx'],'ё и е не различаются');assert.deepEqual(names('отчёт лр5'),['Отчёт по ЛР5.docx']);
+ assert.deepEqual(names('ms12 lab'),[]);assert.deepEqual(names('nothing'),[]);
+});
+test('search highlight keeps the name intact',()=>{
+ const join=p=>p.map(x=>x.text).join('');
+ const a=F.highlight('Lab6 Variant3 N12 (1).sql','var n1');assert.equal(join(a),'Lab6 Variant3 N12 (1).sql');
+ assert.deepEqual(a.filter(x=>x.hit).map(x=>x.text),['Var','N1']);
+ assert.deepEqual(F.highlight('Отчёт.docx','ОТЧЕТ'),[{text:'Отчёт',hit:true},{text:'.docx',hit:false}]);
+ assert.deepEqual(F.highlight('aaa','aa'),[{text:'aaa',hit:true}]);
+ assert.deepEqual(F.highlight('abc',''),[{text:'abc',hit:false}]);assert.deepEqual(F.highlight('abc','x'),[{text:'abc',hit:false}]);
+});

@@ -122,15 +122,18 @@
     });
   }
 
-  /** «Что если»: итог при предполагаемых баллах за непроверенные мероприятия. */
-  function project(subject, guesses = {}) {
-    const extra = sum(subject.kms, (k) => {
-      if (k.state === 'done') return 0;
-      const g = num(guesses[k.id]);
-      return g === null ? 0 : Math.min(k.max, Math.max(0, g));
-    });
-    const total = Math.round((subject.total + extra) * 100) / 100;
-    return { total, grade: gradeFor(total, subject.control) };
+  /** Все мероприятия недели по всем предметам: в порядке предметов, внутри предмета как в графике. */
+  function weekKms(subjects, week) {
+    const items = [];
+    for (const subject of subjects || []) for (const km of subject.kms || []) if (km.week === week) items.push({ subject, km });
+    return items;
+  }
+
+  const isGraded = (k) => k.state === 'done' || k.state === 'zero' || k.state === 'miss';
+
+  /** Сколько мероприятий на неделе и сколько из них уже оценено. */
+  function weekSummary(items) {
+    return { count: items.length, graded: items.filter((i) => isGraded(i.km)).length, subjects: new Set(items.map((i) => i.subject.id)).size };
   }
 
   const percent = (s) => (s.nowMax > 0 ? Math.floor((s.points / s.nowMax) * 100 + 1e-9) : null);
@@ -167,7 +170,7 @@
 
   const ballText = (b) => (b === null ? '—' : b < 0 ? 'н' : String(b));
 
-  const api = { currentSemester, safeUrl, parseStudy, gradeFor, targets, project, percent, scoreTone, subjectTone, gradeNow, kmTone, snapshot, diff, ballText };
+  const api = { currentSemester, safeUrl, parseStudy, gradeFor, targets, weekKms, weekSummary, isGraded, percent, scoreTone, subjectTone, gradeNow, kmTone, snapshot, diff, ballText };
   globalThis.OrioksPlusStudy = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

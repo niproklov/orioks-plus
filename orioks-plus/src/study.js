@@ -42,7 +42,7 @@
     const ui = { ...(await store.get('studyUi')) };
     const saveUi = () => store.set('studyUi', ui);
     const first = model.subjects.find((s) => s.id === ui.subject) || model.subjects.find((s) => s.nowKm) || model.subjects[0];
-    const state = { subject: first?.id ?? null, km: null, pop: null, newsOpen: false, guesses: {}, schedule: undefined };
+    const state = { subject: first?.id ?? null, week: null, km: null, pop: null, newsOpen: false, schedule: undefined };
     const remote = new Map(); // новости и консультации подгружаются по выбранному предмету
     const picked = () => model.subjects.find((s) => s.id === state.subject);
 
@@ -164,6 +164,11 @@
       open: `впереди, до ${k.max}` + (k.ball === null ? '' : ` (в ОРИОКС уже стоит ${k.ball < 0 ? '«н»' : k.ball})`),
     }[k.state]);
 
+    const countText = (n) => {
+      const a = n % 10, b = n % 100;
+      return n === 0 ? 'мероприятий нет' : `${n} ${a === 1 && b !== 11 ? 'мероприятие' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'мероприятия' : 'мероприятий'}`;
+    };
+
     const cellKm = (k) => {
       const graded = k.state === 'done' || k.state === 'zero' || k.state === 'miss';
       return el('span', {
@@ -174,15 +179,23 @@
 
     function renderTable() {
       const scroll = table.scrollLeft;
-      const head = el('div', { class: 'tr th', 'aria-hidden': 'true' }, el('span', {}, 'Дисциплина'), el('span', {}, 'Балл'),
-        weeks.map((w) => el('span', { class: w === model.week ? 'now' : '' }, String(w))));
+      const head = el('div', { class: 'tr th' }, el('span', { 'aria-hidden': 'true' }, 'Дисциплина'), el('span', { 'aria-hidden': 'true' }, 'Балл'),
+        weeks.map((w) => {
+          const count = S.weekKms(model.subjects, w).length;
+          return el('button', {
+            type: 'button', class: w === model.week ? 'now' : '', 'data-week': String(w), 'aria-pressed': String(w === state.week),
+            title: `Неделя ${w}: ${countText(count)}${w === model.week ? ' (сейчас)' : ''}. Показать всё за неделю`,
+            'aria-label': `Неделя ${w}, ${countText(count)}${w === model.week ? ', сейчас' : ''}. Показать всё за неделю`,
+            onclick: () => pickWeek(w),
+          }, String(w));
+        }));
       head.style.gridTemplateColumns = columns;
       const rows = model.subjects.map((s) => {
         const scored = s.nowMax > 0 || s.ahead;
         const word = S.gradeNow(s);
         const summary = scored ? `${s.points} из ${s.nowMax}${word ? `, ${model.isCurrent ? 'сейчас' : 'оценка'}: ${word}` : ''}` : 'оценок ещё нет';
         const row = el('button', {
-          type: 'button', class: 'tr row', 'data-id': s.id, 'aria-pressed': String(s.id === state.subject),
+          type: 'button', class: 'tr row', 'data-id': s.id, 'aria-pressed': String(s.id === state.subject && state.week === null),
           'aria-label': `${s.name}: ${summary}. Показать подробности`,
           onclick: () => pick(s.id),
         },
@@ -190,7 +203,7 @@
         el('span', { class: 'total', title: summary }, el('b', { class: 'g' + S.subjectTone(s) }, scored ? String(s.points) : '–'), el('small', {}, scored ? '/' + s.nowMax : '')),
         weeks.map((w) => {
           const here = s.kms.filter((k) => k.week === w);
-          return el('span', { class: ['cell', w === model.week && 'now', here.length === 2 && 'two', here.length > 2 && 'many'].filter(Boolean).join(' ') }, here.map(cellKm));
+          return el('span', { class: ['cell', w === model.week && 'now', w === state.week && 'sel', here.length === 2 && 'two', here.length > 2 && 'many'].filter(Boolean).join(' ') }, here.map(cellKm));
         }));
         row.style.gridTemplateColumns = columns;
         return row;
@@ -199,8 +212,22 @@
       table.scrollLeft = scroll;
     }
 
+    function pickWeek(w) {
+      // Повторный щелчок по той же неделе возвращает подробности предмета.
+      state.week = state.week === w ? null : w;
+      state.km = null;
+      renderTable();
+      renderPanel();
+      panel.classList.remove('swap');
+      void panel.offsetWidth;
+      panel.classList.add('swap');
+      shadow.querySelector(`.th button[data-week="${w}"]`)?.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'nearest' });
+    }
+
     function pick(id) {
-      if (state.subject !== id) { state.km = null; state.newsOpen = false; }
+      if (state.subject !== id || state.week !== null) { state.km = null; state.newsOpen = false; }
+      state.week = null;
       state.subject = id;
       ui.subject = id;
       saveUi();
@@ -299,53 +326,79 @@
       if (focused) info.querySelector('[data-news]')?.focus({ preventScroll: true });
     }
 
-    function renderPanel() {
-      const s = picked();
-      panel.hidden = !s;
-      if (!s) return;
-      const guesses = (state.guesses[s.id] ||= {});
-      const result = el('span', { class: 'result', role: 'status' });
-      const update = () => {
-        const p = S.project(s, guesses);
-        result.textContent = Object.keys(guesses).length ? `Если так и будет: ${p.total} из 100, ${p.grade}`
-          : `Набрано ${s.total}. Впишите ожидаемые баллы, чтобы увидеть итог`;
-      };
-      const km = s.kms.find((k) => k.id === state.km);
+    /** Оценка мероприятия или, если её нет, до скольки баллов оно ещё может принести. Ввести свою нельзя. */
+    function kmValue(k) {
+      if (S.isGraded(k)) return el('span', { class: 'score g' + S.kmTone(k), title: stateText(k) }, `${S.ballText(k.ball)} из ${k.max}`);
+      return el('span', { class: 'pend ' + k.state, title: stateText(k) }, `до ${k.max}`);
+    }
 
-      const lines = s.kms.map((k) => {
-        const graded = k.state === 'done' || k.state === 'zero' || k.state === 'miss';
-        const title = k.code === 'Итог' ? k.type : `${k.type} ${k.code}`;
-        const note = k.state === 'open' && k.ball !== null ? `в ОРИОКС стоит ${k.ball < 0 ? '«н»' : k.ball}` : k.state === 'late' ? 'балл не проставлен' : '';
-        const sub = [k.name, note].filter(Boolean).join(' · ');
-        let value;
-        if (graded) value = el('span', { class: 'score g' + S.kmTone(k) }, `${S.ballText(k.ball)} из ${k.max}`);
-        else {
-          value = el('input', { type: 'number', class: k.state, min: '0', max: String(k.max), step: 'any', placeholder: 'из ' + k.max, 'aria-label': `Ожидаемый балл: ${title}` });
-          if (guesses[k.id] !== undefined) value.value = guesses[k.id];
-          value.oninput = (event) => { const v = event.target.value; if (v === '') delete guesses[k.id]; else guesses[k.id] = Number(v); update(); };
-        }
-        return el('div', { class: 'line' + (k.id === state.km ? ' picked' : '') },
-          el('span', { class: 'week' + (k.week === model.week ? ' now' : '') }, `${k.week} нед.`),
-          el('button', {
-            type: 'button', 'data-km': k.id, 'aria-pressed': String(k.id === state.km), title: sub ? `${title} — ${sub}` : title,
-            onclick: () => {
-              state.km = state.km === k.id ? null : k.id;
-              renderPanel();
-              shadow.querySelector(`.line > button[data-km="${k.id}"]`)?.focus({ preventScroll: true });
-            },
-          }, el('span', {}, title), sub && el('span', {}, sub)),
-          el('span', { class: 'value' }, value));
-      });
-      update();
+    const kmTitle = (k) => (k.code === 'Итог' ? k.type : `${k.type} ${k.code}`);
+    const kmNote = (k) => [k.name, k.state === 'open' && k.ball !== null ? `в ОРИОКС стоит ${k.ball < 0 ? '«н»' : k.ball}` : k.state === 'late' ? 'балл не проставлен' : ''].filter(Boolean).join(' · ');
 
-      const kms = el('div', { class: 'kms' }, lines);
-      kms.style.setProperty('--rows', String(Math.max(1, Math.ceil(s.kms.length / 2))));
-      const actions = km ? el('span', { class: 'actions' }, el('b', {}, km.code + ':'),
+    function kmActions(km) {
+      return km ? el('span', { class: 'actions' }, el('b', {}, km.code + ':'),
         km.resources.map((r) => link(r.url, r.name, { title: r.type })),
         !km.resources.length && el('span', { class: 'muted' }, 'файлов нет'),
         link('/student/homework/create?km_id=' + encodeURIComponent(km.id), 'Домашнее задание'),
         link('/feedback/manage/create?id_km=' + encodeURIComponent(km.id), 'Обратная связь'))
         : el('span', { class: 'muted' }, 'Нажмите на мероприятие: файлы и задания');
+    }
+
+    const pickKm = (k) => {
+      state.km = state.km === k.id ? null : k.id;
+      renderPanel();
+      shadow.querySelector(`.line > button[data-km="${k.id}"]`)?.focus({ preventScroll: true });
+    };
+
+    /** Вместо предмета: все мероприятия выбранной недели по всем предметам. */
+    function renderWeekPanel() {
+      const w = state.week;
+      const items = S.weekKms(model.subjects, w);
+      const sum = S.weekSummary(items);
+      const km = items.find((i) => i.km.id === state.km)?.km;
+      panel.hidden = false;
+      const lines = items.map(({ subject: s, km: k }) => {
+        const title = kmTitle(k);
+        const sub = kmNote(k);
+        return el('div', { class: 'line wk' + (k.id === state.km ? ' picked' : '') },
+          el('button', { type: 'button', class: 'to-subject', title: `Открыть предмет: ${s.name}`, onclick: () => pick(s.id) }, el('span', {}, s.name)),
+          el('button', { type: 'button', 'data-km': k.id, 'aria-pressed': String(k.id === state.km), title: sub ? `${title} — ${sub}` : title, onclick: () => pickKm(k) },
+            el('span', {}, title), sub && el('span', {}, sub)),
+          el('span', { class: 'value' }, kmValue(k)));
+      });
+      panel.replaceChildren(
+        el('div', { class: 'panel-head' },
+          el('h3', {}, `Неделя ${w}`),
+          w === model.week && el('span', { class: 'muted' }, 'сейчас'),
+          el('span', { class: 'pill' }, countText(sum.count)),
+          sum.count > 0 && el('span', { class: 'pill', title: 'Мероприятия, за которые баллы уже проставлены' }, `оценено ${sum.graded} из ${sum.count}`),
+          el('button', { type: 'button', class: 'small-btn', onclick: () => pickWeek(w) }, 'Закрыть')),
+        el('div', { class: 'body' },
+          el('div', { class: 'main' },
+            sum.count ? el('div', { class: 'wkl' }, lines) : el('p', { class: 'muted' }, 'На этой неделе мероприятий нет.'),
+            sum.count > 0 && el('div', { class: 'under' }, kmActions(km)))));
+    }
+
+    function renderPanel() {
+      if (state.week !== null) return renderWeekPanel();
+      const s = picked();
+      panel.hidden = !s;
+      if (!s) return;
+      const km = s.kms.find((k) => k.id === state.km);
+
+      const lines = s.kms.map((k) => {
+        const title = kmTitle(k);
+        const sub = kmNote(k);
+        return el('div', { class: 'line' + (k.id === state.km ? ' picked' : '') },
+          el('span', { class: 'week' + (k.week === model.week ? ' now' : '') }, `${k.week} нед.`),
+          el('button', { type: 'button', 'data-km': k.id, 'aria-pressed': String(k.id === state.km), title: sub ? `${title} — ${sub}` : title, onclick: () => pickKm(k) },
+            el('span', {}, title), sub && el('span', {}, sub)),
+          el('span', { class: 'value' }, kmValue(k)));
+      });
+
+      const actions = kmActions(km);
+      const kms = el('div', { class: 'kms' }, lines);
+      kms.style.setProperty('--rows', String(Math.max(1, Math.ceil(s.kms.length / 2))));
 
       const word = S.gradeNow(s);
       panel.replaceChildren(
@@ -357,7 +410,7 @@
         el('div', { class: 'body' },
           el('div', { class: 'main' },
             s.kms.length ? kms : el('p', { class: 'muted' }, 'График контрольных мероприятий не заполнен.'),
-            s.kms.length > 0 && el('div', { class: 'under' }, result, actions)),
+            s.kms.length > 0 && el('div', { class: 'under' }, actions)),
           info),
       );
       renderInfo();

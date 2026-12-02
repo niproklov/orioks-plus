@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Orioks Plus",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Удобный ОРИОКС и расписание МИЭТ: баллы, расписание, личные файлы с QR-ссылками, три темы",
   "permissions": [
     "storage"
@@ -58,6 +58,8 @@
         "src/resources-style.js",
         "src/resources.js",
         "src/news-core.js",
+        "src/teachers-core.js",
+        "src/teachers.js",
         "src/news-style.js",
         "src/news.js",
         "src/bell.js",

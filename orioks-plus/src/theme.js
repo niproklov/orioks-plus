@@ -5,7 +5,7 @@
   const MIRROR = 'orioksPlus:look';
   const THEMES = ['light', 'soft', 'dark'];
   const NAMES = { soft: 'Мягкая', light: 'Светлая', dark: 'Тёмная' };
-  const DEFAULTS = { theme: 'light', anim: true, icons: true, study: true, resources: true, files: true, notify: true, news: true, miet: true };
+  const DEFAULTS = { theme: 'light', anim: true, icons: true, study: true, resources: true, files: true, notify: true, news: true, teachers: true, miet: true };
   const root = document.documentElement;
   const onOrioks = location.hostname === 'orioks.miet.ru';
   const listeners = new Set();

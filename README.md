@@ -4,7 +4,7 @@
 
 **Удобный ОРИОКС и расписание МИЭТ прямо в браузере**
 
-![Версия](https://img.shields.io/badge/версия-0.4.1-2b8fd9)
+![Версия](https://img.shields.io/badge/версия-0.5.0-2b8fd9)
 ![Chrome](https://img.shields.io/badge/Chrome-расширение-4285F4?logo=googlechrome&logoColor=white)
 ![Firefox](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 ![Лицензия](https://img.shields.io/badge/лицензия-MIT-3da639)
@@ -46,6 +46,13 @@ Orioks Plus обновляет вид [ОРИОКС](https://orioks.miet.ru) и 
 - группировка по месяцам или по курсам, семестрам и учебным неделям;
 - скачивание, ссылка и QR-код.
 
+### 📰 Новости и архив
+
+- вкладка «Новости» на главной: поиск по заголовку, в котором «ё» и «е» не различаются;
+- группы по месяцам или по курсам, семестрам и учебным неделям;
+- отбор: непрочитанные, за 30 дней, этот семестр;
+- кнопка **«Архив»** внизу окна колокольчика: прочитанные уведомления не пропадают, а остаются в этом списке.
+
 ### 🔔 Уведомления
 
 - карточки вместо сплошной заливки;
@@ -62,7 +69,7 @@ Orioks Plus обновляет вид [ОРИОКС](https://orioks.miet.ru) и 
 
 ### Chrome
 
-1. Распакуйте `orioks-plus-0.4.1.zip`.
+1. Распакуйте `orioks-plus-0.5.0.zip`.
 2. Откройте `chrome://extensions`.
 3. Включите **«Режим разработчика»**.
 4. Нажмите **«Загрузить распакованное расширение»** и выберите папку `orioks-plus`.
@@ -73,7 +80,7 @@ Orioks Plus обновляет вид [ОРИОКС](https://orioks.miet.ru) и 
 
 1. Откройте `about:debugging#/runtime/this-firefox`.
 2. Нажмите **«Загрузить временное дополнение»**.
-3. Выберите `orioks-plus-0.4.1-firefox.zip`.
+3. Выберите `orioks-plus-0.5.0-firefox.zip`.
 
 Временное дополнение пропадает после перезапуска браузера. Если на сайте ничего не изменилось, проверьте в `about:addons` разрешения расширения для `orioks.miet.ru` и `miet.ru`.
 
@@ -100,6 +107,7 @@ orioks-plus/
 │   ├── shared.js        хранилище, запросы, создание элементов
 │   ├── study*.js        «Обучение»
 │   ├── files*.js        «Личные файлы»
+│   ├── news*.js         «Новости» и архив, bell.js — кнопка в колокольчике
 │   ├── resources*.js    «Ресурсы»
 │   ├── widget*.js       окно расписания
 │   ├── miet*.js         расписание на miet.ru
@@ -120,7 +128,7 @@ python3 build.py
 **Тесты** (нужен Node.js 20 или новее):
 
 ```bash
-node --test tests/unit.js tests/files.test.js tests/resources.test.js tests/ffshim.test.js
+node --test tests/unit.js tests/files.test.js tests/news.test.js tests/resources.test.js tests/ffshim.test.js
 ```
 
 ### Принципы

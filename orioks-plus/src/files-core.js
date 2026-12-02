@@ -146,7 +146,7 @@
     } catch { return ''; }
   }
 
-  const api = { TYPES, fileType, parseDate, semesterStarts, studyPosition, byMonths, byWeeks, newestFirst, countTitle, safeLink };
+  const api = { TYPES, fileType, parseDate, semesterStarts, studyPosition, byMonths, byWeeks, newestFirst, countTitle, safeLink, weekRange, academicYear, MONTH_NAMES };
   globalThis.OrioksPlusFiles = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

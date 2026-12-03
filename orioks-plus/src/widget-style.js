@@ -76,6 +76,9 @@ summary { cursor: pointer; margin: 8px 2px; color: var(--muted); }
 .query { display: block; width: 100%; margin: 8px 0 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: inherit; font: inherit; }
 .query:focus-visible { outline: 3px solid #f0a020; outline-offset: 1px; }
 progress { display: block; width: 100%; height: 8px; margin: 0 0 8px; accent-color: var(--accent); }
+.status { white-space: pre-line; }
+.action:disabled { opacity: .6; cursor: default; }
+.settings .action { display: block; margin-top: 8px; }
 .note.small { margin: 6px 2px; font-size: 12px; }
 .results { display: flex; flex-direction: column; gap: 4px; }
 .result { padding: 9px 10px; border: 0; border-radius: 8px; background: var(--soft); text-align: left; font-weight: 600; }

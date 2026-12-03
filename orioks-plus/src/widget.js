@@ -18,7 +18,7 @@
     view: 'schedule', query: '', teacher: null,
     index: null, partial: null, progress: null, indexJob: null, indexError: '',
   };
-  let searchUi = null;
+  let searchUi = null, settingsUi = null;
   const group = () => state.manualGroup || state.autoGroup;
 
   // ---------- Данные из ОРИОКС ----------
@@ -111,6 +111,7 @@
   }
 
   async function openSettings() {
+    if (!state.index) state.index = C.prepareIndex(await readTeacherIndex());
     state.settings = true;
     state.groupsError = '';
     render();
@@ -158,6 +159,7 @@
     let partialAt = 0;
     state.indexJob = buildTeacherIndex((p) => {
       state.progress = { done: p.done, total: p.total };
+      refreshSettings();
       // Пока полного индекса нет, поиск работает по уже загруженным группам.
       if (!state.index && p.done - partialAt >= 25) { partialAt = p.done; state.partial = C.prepareIndex(C.buildIndex(p.entries)); }
       refreshSearch();
@@ -166,7 +168,7 @@
         state.indexError = state.index ? 'Не удалось обновить расписание преподавателей, показана сохранённая копия.'
           : 'Не удалось загрузить расписание групп с miet.ru. Нажмите ↻, чтобы повторить.';
       })
-      .finally(() => { state.indexJob = null; state.progress = null; refreshSearch(); updateFooter(); });
+      .finally(() => { state.indexJob = null; state.progress = null; refreshSearch(); refreshSettings(); updateFooter(); });
   }
 
   function openTeacher(teacher) {
@@ -295,7 +297,36 @@
     }, text)));
   }
 
+  /** Заново загружает расписание группы и расписание всех преподавателей. */
+  async function refreshAll() {
+    if (state.loading || state.indexJob) return;
+    await findGroup();
+    const jobs = [ensureIndex(true)];
+    if (group()) jobs.push(load(true));
+    refreshSettings();
+    await Promise.all(jobs);
+    refreshSettings();
+  }
+
+  function refreshSettings() {
+    if (!settingsUi?.status.isConnected) return;
+    const { status, refresh } = settingsUi;
+    const busy = state.loading || !!state.indexJob;
+    const p = state.progress;
+    refresh.disabled = busy;
+    refresh.textContent = busy ? 'Обновляю…' : 'Обновить данные о расписании';
+    status.textContent = [
+      state.loading ? 'Группа: обновляю…' : state.fetchedAt && group() ? `Группа ${group()}: обновлено ${stampTitle(state.fetchedAt)}` : '',
+      p ? (p.total ? `Преподаватели: загружено ${p.done} из ${p.total} групп` : 'Преподаватели: загружаю список групп…')
+        : state.index ? `Преподаватели: обновлено ${stampTitle(state.index.builtAt)}` : 'Преподаватели: ещё не загружены',
+      !busy && state.error,
+      !busy && state.indexError,
+    ].filter(Boolean).join('\n');
+  }
+
   function renderSettings() {
+    settingsUi = { status: el('p', { class: 'note small status' }), refresh: el('button', { class: 'action', type: 'button', onclick: refreshAll }) };
+    queueMicrotask(refreshSettings);
     const select = el('select', { id: 'group', onchange: (e) => chooseGroup(e.target.value) },
       el('option', { value: '' }, state.autoGroup ? `Из ОРИОКС (${state.autoGroup})` : 'Из ОРИОКС (пока не найдена)'),
       ...(state.groups || []).map((g) => el('option', { value: g, selected: g === state.manualGroup }, g)),
@@ -304,6 +335,10 @@
       el('label', { for: 'group' }, 'Группа'),
       select,
       !state.groups && note(state.groupsError || 'Загружаю список групп…'),
+      el('label', {}, 'Данные расписания'),
+      note('Расписание вашей группы и всех преподавателей загрузится с miet.ru заново.'),
+      settingsUi.status,
+      settingsUi.refresh,
       el('button', { class: 'action', type: 'button', onclick: () => { state.settings = false; render(); } }, 'Назад'),
     );
   }

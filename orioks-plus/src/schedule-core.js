@@ -72,7 +72,7 @@
     const list = lessons
       .filter((l) => l.day === day && l.cycle === cycle)
       .sort((a, b) => a.from.localeCompare(b.from) || a.name.localeCompare(b.name));
-    const same = (a, b) => a.name === b.name && a.type === b.type && a.room === b.room && a.teacher === b.teacher;
+    const same = (a, b) => a.name === b.name && a.type === b.type && a.room === b.room && a.teacher === b.teacher && a.groups === b.groups;
     const out = [];
     for (let i = 0; i < list.length;) {
       let j = i + 1;
@@ -82,6 +82,65 @@
       i = j;
     }
     return out;
+  }
+
+  /** Номер пары для карточки: «2» или «5–6» для склеенного блока. Пустая строка, если номера нет. */
+  function pairLabel(lesson) {
+    if (!Number.isInteger(lesson?.pair)) return '';
+    return lesson.count > 1 ? `${lesson.pair}–${lesson.pair + lesson.count - 1}` : String(lesson.pair);
+  }
+
+  // ---------- Расписание преподавателей ----------
+  /** Для поиска: строчные буквы, «ё» = «е», без знаков препинания. */
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+  const byRu = (a, b) => a.localeCompare(b, 'ru');
+
+  /**
+   * Расписания всех групп -> компактный индекс по преподавателям.
+   * entries: [{ group, lessons }]. Одна пара у нескольких групп склеивается в одну запись со списком групп.
+   * Пара хранится массивом [день, цикл, номер пары, начало, конец, предмет, тип, аудитория, группы].
+   */
+  function buildIndex(entries, builtAt = Date.now()) {
+    const teachers = new Map();
+    for (const { group, lessons } of entries) {
+      for (const l of lessons) {
+        const full = String(l.teacherFull || l.teacher || '').trim();
+        if (!full) continue;
+        const key = norm(full);
+        let t = teachers.get(key);
+        if (!t) teachers.set(key, t = { n: full, s: l.teacher || full, l: new Map() });
+        const id = [l.day, l.cycle, l.pair, l.from, l.name, l.type, l.room].join('|');
+        let rec = t.l.get(id);
+        if (!rec) t.l.set(id, rec = [l.day, l.cycle, Number.isInteger(l.pair) ? l.pair : null, l.from, l.to, l.name, l.type, l.room, []]);
+        if (!rec[8].includes(group)) rec[8].push(group);
+      }
+    }
+    const list = [...teachers.values()].map((t) => ({ n: t.n, s: t.s, l: [...t.l.values()].map((r) => { r[8].sort(byRu); return r; }) }));
+    list.sort((a, b) => byRu(a.n, b.n));
+    return { v: 1, builtAt, groups: entries.length, teachers: list };
+  }
+
+  /** Сохранённый индекс -> готовый к поиску. Чужой или повреждённый формат даёт null. */
+  function prepareIndex(raw) {
+    if (!raw || raw.v !== 1 || !Array.isArray(raw.teachers)) return null;
+    return {
+      builtAt: Number(raw.builtAt) || 0, groups: raw.groups || 0, total: raw.total || raw.groups || 0, failed: raw.failed || 0,
+      teachers: raw.teachers.filter((t) => t && t.n && Array.isArray(t.l)).map((t) => ({ ...t, tokens: norm(t.n).split(' ') })),
+    };
+  }
+
+  /** Поиск по началу фамилии; дальше можно дописать имя или инициалы: «иванов и», «иванова анна». */
+  function searchTeachers(index, query, limit = 30) {
+    const words = norm(query).split(' ').filter(Boolean);
+    if (!index || !words.length) return { items: [], more: false };
+    const found = index.teachers.filter((t) => words.every((w, i) => t.tokens[i]?.startsWith(w)));
+    return { items: found.slice(0, limit), more: found.length > limit };
+  }
+
+  /** Запись индекса -> список пар в том же виде, что и у группы (поле groups вместо преподавателя). */
+  function teacherLessons(t) {
+    return t.l.map(([day, cycle, pair, from, to, name, type, room, groups]) => (
+      { day, cycle, pair: pair ?? undefined, from, to, name, type, room, teacher: '', teacherFull: '', groups: groups.join(', ') }));
   }
 
   const minutes = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
@@ -148,6 +207,7 @@
   const api = {
     CYCLE_NAMES, DAY_NAMES, addDays, mondayOf, iso, parseWeekText, makeAnchor, weekInfo,
     groupFromOption, parseCycleText, toIcs, parseData, dayLessons, withStatus, nextStudyDay, duration,
+    pairLabel, buildIndex, prepareIndex, searchTeachers, teacherLessons,
   };
   globalThis.OrioksPlusCore = api;
   if (typeof module !== 'undefined') module.exports = api;

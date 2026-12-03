@@ -2,6 +2,7 @@
 (() => {
   const API = 'https://miet.ru/schedule';
   const TTL = 6 * 3600e3;
+  const INDEX_TTL = 7 * 24 * 3600e3; // расписание всех преподавателей обновляется раз в неделю
   const ext = globalThis.browser ?? globalThis.chrome;
 
   const store = {
@@ -51,6 +52,42 @@
       return groups;
     } catch { return (await store.get('groups')) || null; }
   }
+
+  /**
+   * Скачивает расписание всех групп и собирает индекс по преподавателям. Сохраняется только он:
+   * копии расписаний групп в хранилище не пишутся. Если загрузилась меньше половины групп,
+   * прежний индекс остаётся как есть.
+   */
+  async function buildTeacherIndex(onProgress, concurrency = 4) {
+    const Core = globalThis.OrioksPlusCore;
+    const groups = (await getGroups()) || [];
+    if (!groups.length) throw new Error('groups');
+    const entries = [];
+    let next = 0, done = 0, failed = 0;
+    const load = async (group) => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const schedule = Core.parseData(await request('/data?group=' + encodeURIComponent(group), 'POST'));
+          if (schedule) { entries.push({ group, lessons: schedule.lessons }); return; }
+        } catch { /* вторая попытка */ }
+      }
+      failed++;
+    };
+    const worker = async () => {
+      while (next < groups.length) {
+        await load(groups[next++]);
+        done++;
+        onProgress?.({ done, total: groups.length, failed, entries });
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    if (entries.length * 2 < groups.length) throw new Error('too many failures');
+    const index = { ...Core.buildIndex(entries), total: groups.length, failed };
+    await store.set('teachersIndex', index);
+    return index;
+  }
+
+  const readTeacherIndex = () => store.get('teachersIndex');
 
   function readGroup(doc) {
     const select = doc.querySelector('select[name="student_id"]');
@@ -110,5 +147,5 @@
     return t.startsWith('лек') ? 'lec' : t.startsWith('лаб') ? 'lab' : t.startsWith('пр') ? 'pr' : '';
   };
 
-  globalThis.OrioksPlus = { API, TTL, store, getSettings, pageFetch, request, readCache, fetchSchedule, getSchedule, getGroups, readWeek, syncOrioksPage, findAutoGroup, el, dateTitle, stampTitle, lessonKind };
+  globalThis.OrioksPlus = { API, TTL, INDEX_TTL, buildTeacherIndex, readTeacherIndex, store, getSettings, pageFetch, request, readCache, fetchSchedule, getSchedule, getGroups, readWeek, syncOrioksPage, findAutoGroup, el, dateTitle, stampTitle, lessonKind };
 })();
